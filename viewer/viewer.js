@@ -115,8 +115,8 @@ async function fetchPaperInfo(ids) {
   const batches = [];
   for (let i = 0; i < ids.length; i += SEARCH_BATCH) batches.push(ids.slice(i, i + SEARCH_BATCH));
   await Promise.all(batches.map((part) => keep(`${DATACITE}?${new URLSearchParams({
-    // Old IDs (astro-ph/0601234) contain a slash, which the search syntax needs escaped.
-    query: `doi:(${part.map((id) => `10.48550/arxiv.${id.replace("/", "\\/")}`).join(" OR ")})`,
+    // Each DOI in quotes, so that old IDs (astro-ph/0601234) keep their slash (escaped, they matched nothing).
+    query: `doi:(${part.map((id) => `"10.48550/arxiv.${id}"`).join(" OR ")})`,
     "page[size]": String(part.length),
     "fields[dois]": DATACITE_FIELDS,
   })}`, (json) => json.data)));

@@ -11,7 +11,7 @@ Design: DEVELOPMENT.md (section "Daily table").
     python scorer/daily_table.py 2026-10-05 --daily      # a past date scored as a daily run
     python scorer/daily_table.py 2026-10-05 --meta-only  # a date's metadata fallback from its table, no scoring
     python scorer/daily_table.py --meta-only 1992-04-15..2007-04-02   # the same for a range (or a list, or @FILE)
-    python scorer/daily_table.py --late late.json        # score papers past listings missed (arxiv_snapshot.py missing)
+    python scorer/daily_table.py --late late.json        # score papers past tables missed (arxiv_snapshot.py missing, say)
     python scorer/daily_table.py --rescore r.json        # score past tables' papers again (arxiv_snapshot.py listed)
     python scorer/daily_table.py --rebuild-top           # rebuild complete years' top-paper summaries, no scoring
 
@@ -73,6 +73,7 @@ import json
 import math
 import os
 import re
+import shutil
 import sys
 import subprocess
 import tempfile
@@ -607,9 +608,9 @@ def listing_window(date: dt.date) -> tuple[dt.datetime, dt.datetime]:
     holds the submissions received between the 14:00 ET deadlines of the two
     weekdays before D: Tuesday's listing covers Friday 14:00 to Monday 14:00.
     Holidays, when arXiv skips an announcement and merges windows, are not
-    modelled yet, and the 14:00 deadline is checked only for 2026. Either way
+    modeled yet, and the 14:00 deadline is checked only for 2026. Either way
     the windows tile time, so every paper is scored once; an error only moves
-    some papers to a neighbouring date. Checked against arXiv's catch-up pages:
+    some papers to a neighboring date. Checked against arXiv's catch-up pages:
     256 of 261 papers on Sep 15, 2026 and 304 of 326 on Aug 4, 2026, every
     difference a paper held for moderation.
     """
@@ -1661,16 +1662,16 @@ def write_tables(tables: Path, date: dt.date, papers, scores: dict[str, dict[str
 def datacite_lacks(ids: list[str]) -> list[str]:
     """The IDs whose arXiv DOI (10.48550/arXiv.<ID>) DataCite has no record of.
 
-    Searched in batches like the viewer, then one by one, since DataCite's
+    Searched in batches like the viewer, each DOI in quotes, then one by one, since DataCite's
     search index can lag behind new DOIs. A batch DataCite refuses (an error reply in the
-    400s: in the logs of Nov 2026, every search of more than 27 old-style IDs) is split in
-    halves, down to the one-by-one lookups, as the viewer falls back to them; any other
-    failure (DataCite down, the network) ends the search."""
+    400s) is split in halves, down to the one-by-one lookups, as the viewer falls back to
+    them; any other failure (DataCite down, the network) ends the search."""
 
     def search(part: list[str]) -> set[str]:
         query = urllib.parse.urlencode({
-            # Old IDs (astro-ph/0601234) contain a slash, which the search syntax needs escaped.
-            "query": "doi:(" + " OR ".join("10.48550/arxiv." + i.replace("/", "\\/") for i in part) + ")",
+            # In quotes, so that old IDs (astro-ph/0601234) keep their slash: escaped as \/, they matched
+            # nothing, every paper was looked up one by one, and searches of more than 27 were refused.
+            "query": "doi:(" + " OR ".join(f'"10.48550/arxiv.{i}"' for i in part) + ")",
             "page[size]": len(part), "fields[dois]": "titles"})
         try:
             data = json.loads(http_get(f"{DATACITE_URL}?{query}"))["data"]
@@ -2017,8 +2018,11 @@ def summarize(files: list[Path]) -> None:
 
 
 def write_commit_message(args, date, cfg, via, columns, n_papers, n_skipped, n_meta=0,
-                         note: str | None = None, promoted: dict[str, int] | None = None) -> None:
-    """Write the commit message for the table just written, to .work/commit-message.txt.
+                         note: str | None = None, promoted: dict[str, int] | None = None,
+                         path: Path | None = None, top: bool = True) -> None:
+    """Write the commit message for the table just written, to .work/commit-message.txt (or
+    `path`, a table of a run that holds several listings; top: whether this message names the
+    top-paper summaries the run wrote, which one table of such a run does).
 
     The tables carry no provenance themselves; the commit that adds or changes a
     table records which portfolios, configuration and columns produced it, so
@@ -2051,18 +2055,107 @@ def write_commit_message(args, date, cfg, via, columns, n_papers, n_skipped, n_m
         lines.append(note)
     if n_meta:
         lines.append(f"Metadata fallback: {n_meta} papers DataCite lacks, in {date.isoformat()}.meta.json")
-    if TOP_WRITTEN:
+    if TOP_WRITTEN and top:
         lines.append(f"Top-paper summaries written for {', '.join(map(str, sorted(set(TOP_WRITTEN))))}, "
                      "now complete (tables/top/)")
-    path = args.work / "commit-message.txt"
+    path = path or args.work / "commit-message.txt"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def group_papers(args, group: dict) -> tuple[list[dict], dict[str, dict]]:
+    """The papers of a run that holds several listings (--group): each listing's own papers
+    (saved in the work dir, else rebuilt, or the current listing from the feed), then the
+    missed papers of the weekly check ("late": records with their "listing" date, added to
+    tables that exist). Each paper carries its "listing"; one already in a table, or claimed
+    by an earlier listing of the run, is left out, so that the listing written first keeps it,
+    as in consecutive runs. Returns the papers and, per listing, its plan: papers, papers left
+    out, whether arXiv announced it, and whether its table exists already (missed papers)."""
+    have = index_dates(args.tables)
+    plan: dict[str, dict] = {}
+    papers: list[dict] = []
+    seen: set[str] = set()
+    for d in sorted(group.get("dates", [])):
+        if d in have:
+            detail(f"{d}: already has a table; left out of this run")
+            continue
+        date, mine = get_papers(args.work, dt.date.fromisoformat(d))
+        dupes = scored_elsewhere(args.tables, date, mine) | ({p["id"] for p in mine} & seen)
+        if dupes:
+            detail(f"{d}: skipping {len(dupes)} papers already scored on another date: {', '.join(sorted(dupes)[:5])}"
+                   + (" ..." if len(dupes) > 5 else ""))
+        kept = [{**p, "listing": d} for p in mine if p["id"] not in dupes]
+        seen |= {p["id"] for p in kept}
+        plan[d] = {"papers": len(kept), "skipped": len(dupes), "announced": bool(mine), "add": False}
+        papers += kept
+    late = group.get("late", [])
+    if late:
+        everywhere = {full_id(f.parent.name, i) for f in args.tables.glob("*/*/*.parquet")
+                      for i in pq.read_table(f, columns=["id"]).column(0).to_pylist()}
+        for p in late:
+            if p["id"] in everywhere or p["id"] in seen:
+                continue
+            seen.add(p["id"])
+            d = p["listing"]
+            entry = plan.setdefault(d, {"papers": 0, "skipped": 0, "announced": True, "add": d in have})
+            entry["papers"] += 1
+            papers.append(p)
+    return papers, plan
+
+
+def write_group(args, cfg, via, day_dir: Path, plan: dict[str, dict], papers: list[dict],
+                scores: dict[str, dict[str, int]], coarse: dict[str, dict[str, int]], legacy: bool) -> int:
+    """The tables of a run that holds several listings: each paper in its own listing's table
+    (rows added to a table that exists, for missed papers), an empty table for a listing with
+    nothing left to score, each new table's commit message in <run>/messages/<date>.txt, the
+    missed papers' counts in <run>/missed.json, and the run's summary (MAPHUB_SUMMARY), from
+    which local_run.py makes one commit."""
+    columns = sorted(scores) or sorted(load_participants(args.portfolios, legacy=legacy))
+    by_listing: dict[str, list[dict]] = {}
+    for p in papers:
+        by_listing.setdefault(p["listing"], []).append(p)
+    messages = day_dir / "messages"
+    shutil.rmtree(messages, ignore_errors=True)
+    messages.mkdir(parents=True)
+    missed, dates = {}, {}
+    newest = max((d for d, e in plan.items() if not e["add"]), default=None)
+    for d, entry in sorted(plan.items()):
+        date, mine = dt.date.fromisoformat(d), by_listing.get(d, [])
+        own = {who: {p["id"]: scores[who][p["id"]] for p in mine} for who in scores}
+        if entry["add"]:
+            if mine:
+                for path in write_tables(args.tables, date, mine, own, add=True):
+                    detail(f"Added {len(mine)} missed paper(s) in {path}")
+                missed[d] = len(mine)
+            continue
+        if mine:
+            for path in write_tables(args.tables, date, mine, own):
+                detail(f"Wrote {path}")
+            meta = write_meta(args.tables, date, [p["id"] for p in mine], lambda wanted, m=mine: {p["id"]: p for p in m})
+            for path in meta:
+                detail(f"Wrote {path} (papers DataCite lacks)")
+        else:
+            path = write_empty_table(args.tables, date, columns)
+            detail(f"{d}: nothing to score; wrote an empty table, {path}")
+            meta = []
+        promoted = ({who: sum(1 for p in mine if coarse[p["id"]][who] >= cfg["threshold"]) for who in scores}
+                    if coarse else None)
+        note = None if entry["announced"] or legacy or mine else "No announcement: arXiv listed no new submissions (a holiday)"
+        write_commit_message(args, date, cfg, via, columns, len(mine), entry["skipped"],
+                             sum(len(read_json(m)) for m in meta), note=note, promoted=promoted,
+                             path=messages / f"{d}.txt", top=d == newest)
+        dates[d] = {"papers": len(mine), "empty": not mine}
+    publish_roster(args.tables, args.portfolios)
+    write_json(day_dir / "missed.json", missed)
+    if path := os.environ.get("MAPHUB_SUMMARY"):
+        write_json(Path(path), {"dates": dates, "missed": missed, "papers": len(papers), **LAST_USAGE})
+    return 0
 
 
 def write_late_message(args, cfg, via, columns, by_listing: dict[str, list[dict]], n_skipped: int,
                        promoted: dict[str, int] | None) -> None:
     """The commit message for late papers added to past tables (--late), in the form of
-    write_commit_message, with the papers listed by listing date."""
+    write_commit_message, with a count of papers per listing date (rescored: per table)."""
     write_commit_message(args, dt.datetime.now(EASTERN).date(), cfg, via, columns,
                          sum(map(len, by_listing.values())), n_skipped, promoted=promoted)
     path = args.work / "commit-message.txt"
@@ -2070,17 +2163,13 @@ def write_late_message(args, cfg, via, columns, by_listing: dict[str, list[dict]
     n = sum(map(len, by_listing.values()))
     if args.late:
         lines[0] = f"Late papers added to {len(by_listing)} past tables (via {via})"
-        lines += ["", f"{n} papers that the backfills missed (revised after the cache's latest harvest, "
-                  "found by arxiv_snapshot.py missing), each added to its listing's table; "
-                  "the rows already there are unchanged:"]
-    else:
-        lines[0] = f"Tables of {min(by_listing)} to {max(by_listing)} rescored for {', '.join(columns)} (via {via})"
-        lines += ["", f"{n} papers in {len(by_listing)} tables scored again for the columns above, "
-                  "with the current portfolios; the other columns are unchanged."]
-        lines += [f"- {d}: {len(group)} papers" for d, group in sorted(by_listing.items())]
+        lines += ["", "Late papers: " + ", ".join(f"{d} ({len(group)})" for d, group in sorted(by_listing.items()))]
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
         return
-    lines += [f"- {d}: {', '.join(p['id'] for p in group)}" for d, group in sorted(by_listing.items())]
+    lines[0] = f"Tables of {min(by_listing)} to {max(by_listing)} rescored for {', '.join(columns)} (via {via})"
+    lines += ["", f"{n} papers in {len(by_listing)} tables scored again for the columns above, "
+              "with the current portfolios; the other columns are unchanged."]
+    lines += [f"- {d}: {len(group)} papers" for d, group in sorted(by_listing.items())]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -2111,8 +2200,12 @@ def main() -> int:
                     help="saved papers and scores for resuming")
     ap.add_argument("--config", type=Path, default=ROOT / "config-log.json")
     ap.add_argument("--late", type=Path, metavar="PAPERS.json",
-                    help="score papers that past listings missed (arxiv_snapshot.py missing) in one run, "
-                         "and add each to its listing's table")
+                    help="score papers that past tables missed (found by arxiv_snapshot.py missing, or by a check "
+                         "against arXiv's own listings) in one run, and add each to its listing's table")
+    ap.add_argument("--group", type=Path, metavar="RUN/group.json",
+                    help="score several listings in one run (local_run.py writes the file): {\"dates\": [...], "
+                         "\"daily\": true or false, \"late\": [papers with their \"listing\"]}; each paper is "
+                         "written to its own listing's table, each new table's commit message to RUN/messages/")
     ap.add_argument("--rescore", type=Path, metavar="PAPERS.json",
                     help="score the papers of past tables again (arxiv_snapshot.py listed) in one run, for the "
                          "columns served, replacing those columns and keeping the others")
@@ -2128,6 +2221,9 @@ def main() -> int:
     batch_file = args.late or args.rescore  # papers of several past listings, scored in one run
     past = batch_file is not None or (args.date is not None and args.date < dt.datetime.now(EASTERN).date())
     legacy = past and not args.daily  # a past date is the legacy survey unless scored as a daily run
+    group = read_json(args.group) if args.group else None
+    if group is not None:
+        legacy = not group.get("daily")  # a run of several listings says which columns it serves
     via = args.via or "claude-code"
     if via == "claude-code" and args.batch:
         ap.error("--batch works only with --via api")
@@ -2161,7 +2257,16 @@ def main() -> int:
         # listing uses, and is attributed to, the configuration of its run.
         cfg = load_config(args.config, dt.datetime.now(EASTERN).date())
         use_listings(cfg)
-        if batch_file:
+        plan: dict[str, dict] = {}
+        if group is not None:
+            day_dir = args.group.parent  # the run's folder in the work dir, which keeps its saved requests
+            check_portfolios(args.portfolios)
+            papers, plan = group_papers(args, group)
+            date = dt.date.fromisoformat(max(plan)) if plan else dt.datetime.now(EASTERN).date()
+            if not plan:
+                detail("Every listing of this run already has a table; nothing to do.")
+                return 0
+        elif batch_file:
             papers = read_json(batch_file)
             date = dt.datetime.now(EASTERN).date()  # names the work dir: .work/late-<today>, .work/rescore-<today>
             day_dir = args.work / f"{'late' if args.late else 'rescore'}-{date.isoformat()}"
@@ -2169,14 +2274,16 @@ def main() -> int:
             date, papers = get_papers(args.work, args.date)
             day_dir = args.work / date.isoformat()
         announced = bool(papers)  # an empty current listing means no announcement
-        if args.date is None and not args.test and not batch_file:
+        if args.date is None and not args.test and not batch_file and group is None:
             # Runs are repeated in case arXiv announces late; a listing already in
             # the tables is not scored again (an explicit date forces a rescore).
             if date.isoformat() in index_dates(args.tables):
                 detail(f"The current listing ({date}) is already scored; nothing to do.")
                 return 0
         dupes: set[str] = set()
-        if args.late:
+        if group is not None:
+            pass  # group_papers left out the papers already scored, listing by listing
+        elif args.late:
             check_portfolios(args.portfolios)
             everywhere = {full_id(f.parent.name, i) for f in args.tables.glob("*/*/*.parquet")
                           for i in pq.read_table(f, columns=["id"]).column(0).to_pylist()}
@@ -2257,6 +2364,9 @@ def main() -> int:
 
         scores: dict[str, dict[str, int]] = {who: {} for who in portfolios}
         promoted: dict[str, int] = {}
+        coarse: dict[str, dict[str, int]] = {}
+        if group is not None and not papers:  # only empty listings: their tables, and nothing to score
+            return write_group(args, cfg, via, day_dir, plan, papers, scores, coarse, legacy)
         if two_pass:
             # Pass 1: every paper against the joint outline, one request per chunk.
             outline_dir = scores_dir / "outline"
@@ -2267,7 +2377,6 @@ def main() -> int:
                 summarize(sorted(outline_dir.glob("chunk*.json")))
                 log(f"Incomplete: {len(left)} outline requests failed; rerun to resume. No table written.")
                 return 2
-            coarse: dict[str, dict[str, int]] = {}
             for k in range(len(chunks)):
                 coarse.update(read_json(outline_dir / f"chunk{k}.json")["scores"])
             # Pass 2: each participant's papers that scored `threshold` or more, against
@@ -2311,6 +2420,8 @@ def main() -> int:
             for who in portfolios:
                 for k in range(len(chunks)):
                     scores[who].update(read_json(scores_dir / who / f"chunk{k}.json")["scores"])
+        if group is not None:
+            return write_group(args, cfg, via, day_dir, plan, papers, scores, coarse, legacy)
         if batch_file:
             by_listing: dict[str, list[dict]] = {}
             for p in papers:

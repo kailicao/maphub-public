@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """MapHub's local runs: the latest listing, and backfills.
 
-    mh -l, --latest      score the current listing; fold it with any waiting backfills
-                         into one commit, and push
-    mh -b, --back        backfill one listing: a day the morning runs missed, else the
-                         weekday before the earliest table; commit locally
-    mh -bb, --back-all   backfill listing after listing until the usage limit stops it
+    mh -l, --latest      score the current listing with the days the morning runs missed
+                         (and, on the first morning run of the week, the papers the weekly
+                         check against arXiv finds missing) in one run; fold it with any
+                         waiting backfills into one commit, and push
+    mh -b, --back        one backfill run: an older gap, else the listings before the
+                         earliest table, adjacent ones up to 200 papers; commit locally
+    mh -bb, --back-all   backfill run after run until the usage limit stops it
     mh -p, --push        push waiting backfills without a new listing
     mh -y, --yes         push without asking to confirm the commit message
     mh -d, --drive       run the daily routine unattended (scorer/driver.py): mh -l each
@@ -16,9 +18,10 @@
     --via api            score through the Claude API (ANTHROPIC_API_KEY in .env)
                          instead of Claude Code
 
-(`mh` runs this script.) Every mode first finishes a day left unfinished in .work/,
-say by the usage limit: a backfill day is completed and committed locally, the
-latest listing is completed, committed and pushed. New listings get a column for
+(`mh` runs this script.) Every mode first finishes a run left unfinished in .work/,
+say by the usage limit: a backfill run is completed and committed locally, a morning
+run is completed, committed and pushed. A run may hold several listings, scored
+together, each paper written to its own listing's table (daily_table.py --group). New listings get a column for
 every participant with status active or no-legacy, backfills (the legacy survey)
 for every participant with status active, scored through Claude Code by default.
 One commit per day: backfills are committed locally and wait, and
@@ -44,6 +47,7 @@ import signal
 import subprocess
 import sys
 import threading
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]  # maphub-public
@@ -276,11 +280,18 @@ def score(date: dt.date | None, daily: bool = False) -> dict | None:
     Raises Incomplete when it stopped partway, RunError on any other failure."""
     message = WORK / "commit-message.txt"
     message.unlink(missing_ok=True)
+    args = [date.isoformat(), *(["--daily"] if daily else [])] if date is not None else []
+    return run_scorer(args, str(date or "the latest listing"), wrote=message.exists)
+
+
+def run_scorer(args: list[str], what: str, wrote, legacy: bool = False) -> dict | None:
+    """Run daily_table.py with `args`, its output passed through; the run's summary when
+    wrote() says it wrote something, else None. Raises Incomplete when it stopped partway
+    (naming `what`), Said or RunError on any other failure."""
     SUMMARY.unlink(missing_ok=True)
-    command = [sys.executable, str(ROOT / "scorer" / "daily_table.py"), "--via", VIA]
-    if date is not None:
-        command += [date.isoformat(), *(["--daily"] if daily else [])]
-    env = {**os.environ, "MAPHUB_OWN_PARTICIPANTS": ",".join(active_participants()), "MAPHUB_SUMMARY": str(SUMMARY)}
+    command = [sys.executable, str(ROOT / "scorer" / "daily_table.py"), "--via", VIA, *args]
+    env = {**os.environ, "MAPHUB_OWN_PARTICIPANTS": ",".join(active_participants(legacy=legacy)),
+           "MAPHUB_SUMMARY": str(SUMMARY)}
     # The scorer's output passes through, its marks for the logs kept; its last "Error:" line is
     # kept too, as the failure's own words (for a listing set aside, say).
     proc = subprocess.Popen(command, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -293,11 +304,10 @@ def score(date: dt.date | None, daily: bool = False) -> dict | None:
             error = dtab.unmark(line)[len("Error: "):].strip()
     code = proc.wait()
     if code == 2:
-        raise Incomplete(f"Stopped partway through {date or 'the latest listing'}; the next run finishes it.",
-                         limit=error is None)
+        raise Incomplete(f"Stopped partway through {what}; the next run finishes it.", limit=error is None)
     if code != 0:
         raise Said(error) if error else RunError(f"the scorer stopped with {exit_words(code)}")
-    if not message.exists():
+    if not wrote():
         return None
     try:
         return json.loads(SUMMARY.read_text(encoding="utf-8"))
@@ -616,7 +626,17 @@ def clean_work() -> None:
     for d in WORK.glob("[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]"):
         if d.is_dir() and d.name in have:
             shutil.rmtree(d, ignore_errors=True)
+    for r in WORK.glob("run-*"):
+        if (r / "committed").exists() or ((r / "group.json").exists() and not unfinished_run(r, have)):
+            shutil.rmtree(r, ignore_errors=True)
     (WORK / "combined-message.txt").unlink(missing_ok=True)
+
+
+def unfinished_run(run: Path, have: dict) -> bool:
+    """Whether a run has listings without a table yet (missed papers are added with a commit,
+    after which its folder is marked committed)."""
+    group = dtab.read_json(run / "group.json")
+    return any(d not in have for d in group["dates"]) or bool(group.get("late"))
 
 
 def fold(message: str) -> None:
@@ -629,6 +649,237 @@ def fold(message: str) -> None:
     path.write_text(message, encoding="utf-8")
     folded = git(ROOT, "commit-tree", "HEAD^{tree}", "-p", "@{upstream}", "-F", str(path))
     git(ROOT, "reset", "-q", "--soft", folded)
+
+
+GROUP_PAPERS = 200  # a backfill run holds adjacent listings up to this many papers, never splitting a listing
+CHECKED = STATE / "checked.json"  # the weekly check against arXiv: the listings checked through, and when
+CHECK_AGE = 3  # weekdays: a listing is checked once it is this old (arXiv's catch-up pages fill in by then)
+CHECK_FIRST = dt.timedelta(days=14)  # how far back the first check of a copy looks
+
+
+def weekdays_between(first: str, last: str) -> list[str]:
+    """The weekdays after `first` and before `last` (ISO dates), oldest first."""
+    day, end, out = dt.date.fromisoformat(first) + dt.timedelta(days=1), dt.date.fromisoformat(last), []
+    while day < end:
+        if day.weekday() < 5:
+            out.append(day.isoformat())
+        day += dt.timedelta(days=1)
+    return out
+
+
+def prepare_run(dates: list[str], daily: bool, late: list[dict] | tuple = ()) -> Path:
+    """The folder of a run that holds several listings, .work/run-<first>-<last>, with its
+    group.json (daily_table.py --group): the listings, which columns (daily: every participant
+    scored daily; else the legacy survey's), and the missed papers to add. A run left
+    unfinished keeps its folder and its saved requests, and is resumed as it was."""
+    days = sorted({*dates, *(p["listing"] for p in late)})
+    run = WORK / f"run-{days[0]}-{days[-1]}"
+    run.mkdir(parents=True, exist_ok=True)
+    dtab.write_json(run / "group.json", {"dates": sorted(dates), "daily": daily, "late": list(late)})
+    (run / "committed").unlink(missing_ok=True)
+    return run
+
+
+def run_group(run: Path) -> dict | None:
+    """Score a run of several listings (daily_table.py --group): its summary, or None when it
+    wrote nothing (every listing had its table already). Raises as score() does."""
+    group = dtab.read_json(run / "group.json")
+    days = sorted({*group["dates"], *(p["listing"] for p in group.get("late", []))})
+    what = days[0] if len(days) == 1 else f"{days[0]} to {days[-1]}"
+    for f in (run / "missed.json", run / "messages"):  # a resumed run writes them afresh
+        shutil.rmtree(f, ignore_errors=True) if f.is_dir() else f.unlink(missing_ok=True)
+    wrote = lambda: (any((run / "messages").glob("*.txt")) if (run / "messages").is_dir() else False) or \
+        bool((run / "missed.json").exists() and dtab.read_json(run / "missed.json"))
+    return run_scorer(["--group", str(run / "group.json")], what, wrote, legacy=not group.get("daily"))
+
+
+def commit_group(run: Path) -> str:
+    """One commit for a run's tables (under git_lock), with one message: its tables' messages
+    folded as combined() folds waiting commits, and a line counting the missed papers it added
+    to tables that exist, whose dates the subject names too."""
+    tables = [(run / "messages" / f).read_text(encoding="utf-8").strip()
+              for f in sorted(p.name for p in (run / "messages").glob("*.txt"))] if (run / "messages").is_dir() else []
+    missed = dtab.read_json(run / "missed.json") if (run / "missed.json").exists() else {}
+    message = group_message(tables, missed, via=VIA)
+    path = WORK / "commit-message.txt"
+    path.write_text(message, encoding="utf-8")
+    with git_lock():
+        subject = _commit_locally()
+    (run / "committed").touch()
+    return subject
+
+
+def group_message(tables: list[str], missed: dict[str, int], via: str) -> str:
+    """The commit message of a run: one table keeps the scorer's message, several are folded
+    (combined); missed papers add "; missed papers for <dates>" to the subject and one line of
+    counts, "Missed papers, from the weekly check against arXiv: 2026-11-30 (1), ...". A
+    subject that is not one table's starts with FOLDED, so that a later fold takes it along."""
+    if not missed:
+        return combined(tables) if tables else ""
+    note = "Missed papers, from the weekly check against arXiv: " + ", ".join(
+        f"{d} ({n})" for d, n in sorted(missed.items()))
+    span = f"missed papers for {date_span(list(missed))}"
+    if not tables:
+        return f"{FOLDED}{date_span(list(missed))}: missed papers only (via {via})\n\n{note}\n"
+    if len(tables) == 1:
+        first, *body = tables[0].splitlines()
+        head = SUBJECT.match(first)
+        text = f"{FOLDED}{date_span([head.group(1)])}; {span} (via {head.group(2)})\n\n{head.group(1)}\n" + \
+               "\n".join(l for l in body if l.strip())
+    else:
+        text = combined(tables).rstrip("\n")
+        first, rest = text.split("\n", 1)
+        text = first.replace(" (via ", f"; {span} (via ", 1) + "\n" + rest
+    return text.rstrip("\n") + "\n\n" + note + "\n"
+
+
+def check_due() -> bool:
+    """The weekly check runs on the first morning run of each week (Eastern time): due when the
+    last one was in an earlier week, or never ran."""
+    when = read_state(CHECKED).get("when")
+    if not when:
+        return True
+    return dt.datetime.fromisoformat(when).isocalendar()[:2] != dt.datetime.now(dtab.EASTERN).isocalendar()[:2]
+
+
+CATCHUP = "https://arxiv.org/catchup/{listing}/{date}?abs=False"
+
+
+def catchup_new(listing: str, date: str) -> list[str] | None:
+    """The new submissions (cross-lists and replacements left out) of arXiv's catch-up page of
+    `listing` on `date`; [] for a day arXiv did not announce; None when the page could not be
+    read or does not add up (the next check tries again)."""
+    try:
+        page = dtab.http_get(CATCHUP.format(listing=listing, date=date)).decode("utf-8", "replace")
+    except (OSError, dtab.MapHubError):
+        return None
+    if "No updates for" in page:
+        return []
+    start = page.find("New submissions (")
+    if start < 0:
+        return None
+    ends = [i for i in (page.find("Cross submissions (", start), page.find("Replacement submissions (", start)) if i > 0]
+    part = page[start:min(ends) if ends else len(page)]
+    ids = list(dict.fromkeys(re.findall(r'href\s*=\s*"/abs/([^"]+?)(?:v\d+)?"', part)))
+    shown = re.search(r"New submissions \(showing (\d+) of (\d+) entries", part)
+    if shown and not (shown.group(1) == shown.group(2) == str(len(ids))):
+        return None
+    return ids
+
+
+def weekly_check(brief: Briefly, now: dt.datetime | None = None) -> tuple[list[dict], dict]:
+    """The weekly check against arXiv: each listing with a table, after the last one checked and
+    at least CHECK_AGE weekdays old, against arXiv's catch-up pages (each of the configuration's
+    listings): papers announced there that are in no table (held by arXiv past their own
+    listing, or added to a listing after the morning run read the feed). Returns their records,
+    each with the "listing" that announced it, and the state to save once they are in a run.
+    A page that cannot be read ends the check there; the next check goes on from it."""
+    now = now or dt.datetime.now(dtab.EASTERN)
+    end, n = now.date(), 0
+    while n < CHECK_AGE:
+        end -= dt.timedelta(days=1)
+        n += end.weekday() < 5
+    state = read_state(CHECKED)
+    start = dt.date.fromisoformat(state["through"]) + dt.timedelta(days=1) if state.get("through") else end - CHECK_FIRST
+    have = dtab.index_dates(TABLES)
+    days = sorted(d for d in have if start.isoformat() <= d <= end.isoformat())
+    cfg = dtab.load_config(ROOT / "config-log.json", now.date())
+    through, missing = state.get("through"), {}
+    for day in days:
+        found = []
+        for listing in dtab.load_config(ROOT / "config-log.json", dt.date.fromisoformat(day))["listings"]:
+            ids = catchup_new(listing, day)
+            if ids is None:
+                say(f"Weekly check: arXiv's catch-up page of {listing} on {day} could not be read; "
+                    "the next check goes on from it", full_only=True)
+                found = None
+                break
+            found += ids
+            time.sleep(3)  # arXiv asks clients to space their requests
+        if found is None:
+            break
+        have_ids = {dtab.full_id(f.parent.name, i) for m in {i.split(".")[0] for i in found if "." in i}
+                    for f in TABLES.glob(f"*/{m}/*.parquet")
+                    for i in dtab.pq.read_table(f, columns=["id"]).column(0).to_pylist()}
+        for pid in found:
+            if pid not in have_ids:
+                missing[pid] = day
+        through = day
+    dtab.use_listings(cfg)
+    records = []
+    if missing:
+        meta = dtab.fetch_metadata(sorted(missing), required=False)
+        records = [{**meta[pid], "listing": day} for pid, day in sorted(missing.items()) if pid in meta]
+    span = f"{days[0]} to {through}" if days and through and through >= days[0] else None
+    if span:
+        found_days = sorted({p["listing"] for p in records})
+        brief.say(f"  Weekly check of {date_span([days[0], through]) if days[0] != through else through} against arXiv: "
+                  + (f"{len(records)} papers in no table ({date_span(found_days)}), scored in the same run"
+                     if records else "nothing missed"))
+    return records, {"through": through, "when": now.isoformat(timespec="minutes")} if through else \
+        {**state, "when": now.isoformat(timespec="minutes")}
+
+
+def latest_run(confirm: bool, brief: Briefly) -> None:
+    """mh -l: the current listing and every listing the morning runs missed, as consecutive
+    morning runs, in one run of several listings and one commit, then the push (or its
+    question). The feed is read first, for the current listing's date and papers; the missed
+    days are the weekdays after the latest table and before it (set-aside ones wait); on the
+    first morning run of the week, the weekly check adds the papers it finds missing."""
+    today = dt.datetime.now(dtab.EASTERN).date()
+    dtab.use_listings(dtab.load_config(ROOT / "config-log.json", today))
+    try:
+        listing, _ = dtab.get_papers(WORK, None)
+    except dtab.MapHubError as e:
+        raise RunError(str(e)) from e
+    have = dtab.index_dates(TABLES)
+    latest = max(have) if have else None
+    missed = [d for d in weekdays_between(latest, listing.isoformat()) if d not in resting()] if latest else []
+    dates = missed + ([listing.isoformat()] if listing.isoformat() not in have else [])
+    late, state = weekly_check(brief) if check_due() and have else ([], None)
+    if not dates and not late:
+        if state:
+            write_state(CHECKED, state)
+        say(f"The current listing ({listing}) is already scored; nothing to do.", full_only=True)
+        publish(confirm)
+        return
+    run = prepare_run(dates, daily=True, late=late)
+    if state:
+        write_state(CHECKED, state)  # its papers are in the run now, which is resumed if it stops
+    say(f"Scoring {', '.join(dates) or 'missed papers'}" + (f" with {len(late)} missed papers" if late else ""),
+        full_only=True)
+    summary = run_group(run)
+    if summary is not None:
+        say(f"Committed locally: {commit_group(run)}", full_only=True)
+        group_lines(brief, summary, listing.isoformat())
+    publish(confirm)
+
+
+def group_lines(brief: Briefly, summary: dict, current: str | None = None) -> None:
+    """The brief log's lines for a run of several listings: the current listing's line (with
+    the run's usage), then its missed days; a backfill run, one line for all its listings."""
+    dates = summary.get("dates", {})
+    if current and current in dates:
+        brief.listing(current, {**summary, "papers": dates[current]["papers"], "empty": dates[current]["empty"]},
+                      own_line=True)
+        missed = sorted(d for d in dates if d != current)
+        if missed:
+            brief.say(f"  with {len(missed)} missed day{'s' if len(missed) != 1 else ''} ({date_span(missed)}): "
+                      f"{sum(dates[d]['papers'] for d in missed)} papers, scored in the same run")
+    elif dates:
+        days = sorted(dates)
+        what = days[0] if len(days) == 1 else f"{days[0]} to {days[-1]}"
+        brief.say(f"Scored {what}: {len(days)} listing{'s' if len(days) != 1 else ''}, "
+                  + summary_text({**summary, "papers": sum(e["papers"] for e in dates.values()),
+                                  "empty": not any(e["papers"] for e in dates.values())}))
+
+
+def unfinished_runs() -> list[Path]:
+    """Runs of several listings started in .work/ and not committed, oldest first: those with
+    saved requests (a run that saved none starts afresh with the listings due then)."""
+    return [r for r in sorted(WORK.glob("run-*"))
+            if (r / "group.json").exists() and not (r / "committed").exists()
+            and any((r / "scores").glob("**/chunk*.json"))]
 
 
 def unfinished() -> list[tuple[dt.date, str]]:
@@ -649,6 +900,16 @@ def finish_unfinished(confirm: bool, brief: Briefly) -> None:
     latest listing is committed and pushed (with any waiting backfills)."""
     latest = False
     aside = resting()
+    for run in unfinished_runs():
+        group = dtab.read_json(run / "group.json")
+        if not group.get("daily") and group["dates"] and all(d in aside for d in group["dates"]):
+            continue  # set aside: tried again when its rest is over
+        say(f"Finishing {run.name}, left unfinished", full_only=True)
+        summary = run_group(run)
+        if summary is not None:
+            say(f"Committed locally: {commit_group(run)}", full_only=True)
+            group_lines(brief, summary, max(summary.get("dates", {}) or [""]) if group.get("daily") else None)
+            latest |= bool(group.get("daily"))
     for date, kind in unfinished():
         if kind == "back" and date.isoformat() in aside:
             continue  # set aside: tried again when its rest is over
@@ -678,15 +939,18 @@ def set_aside_note(date: dt.date, error: Exception) -> None:
           f"without it and tries it again in {RETRY_SET_ASIDE.days} days (mh --status lists it).", flush=True)
 
 
-def back_date() -> dt.date:
-    """The next listing to backfill. Gaps first: the most recent weekday between the
+def back_date(skip: set[str] | frozenset = frozenset()) -> dt.date | None:
+    """The next listing to backfill, the dates in `skip` (a run's listings chosen already)
+    counted as done. Gaps first: the most recent weekday between the
     earliest and latest tables without a table (a day the morning run missed).
-    With no gaps, the weekday before the earliest table: the next listing back.
+    With no gaps, the weekday before the earliest table: the next listing back. With `skip`,
+    None where the run must end instead: at the survey's start, or where the next listing
+    back is in another month (the check for the survey's beginning runs on a run of its own).
     A recent holiday the morning run did not meet is such a gap: rebuilt, its papers
     are already in the next listing's table, so it gets an empty table, as a holiday
     met by the morning run does. Older holidays get a table of the submissions they
     would have held, so no paper is lost or scored twice."""
-    dates = sorted(dt.date.fromisoformat(d) for d in dtab.index_dates(TABLES))
+    dates = sorted({dt.date.fromisoformat(d) for d in [*dtab.index_dates(TABLES), *skip]})
     if not dates:
         raise RunError("no tables yet; run `mh -l` (--latest) first")
     done = {d.isoformat() for d in dates}
@@ -700,6 +964,8 @@ def back_date() -> dt.date:
     while day.weekday() >= 5 or day.isoformat() in aside:  # no listings on weekends; set-aside ones wait
         day -= dt.timedelta(days=1)
     start = dtab.survey_start(TABLES)
+    if skip and ((start and day < start) or (day.year, day.month) != (dates[0].year, dates[0].month)):
+        return None
     if start and day < start:
         raise SurveyComplete(f"The legacy survey is complete: it reached the first listing of the surveyed categories, {start}")
     if (day.year, day.month) != (dates[0].year, dates[0].month) and not categories_begun(day):
@@ -858,12 +1124,7 @@ def main() -> int:
                 brief.heading("Morning run", lazy=True)
             finish_unfinished(confirm, brief)
             if args.latest:
-                if (summary := score(None)) is not None:
-                    subject = commit_locally()
-                    say(f"Committed locally: {subject}", full_only=True)
-                    head = SUBJECT.match(subject)
-                    brief.listing(summary.get("date") or (head.group(1) if head else "The latest listing"), summary, own_line=True)
-                publish(confirm)
+                latest_run(confirm, brief)
             elif args.back:
                 try:
                     backfill(args.back == 1, brief)
@@ -898,34 +1159,70 @@ def waiting_text() -> str:
     return f"{n} commit(s) wait for the next mh -l or mh -p."
 
 
+def listing_size(day: dt.date) -> int:
+    """A past listing's papers, rebuilt and saved in .work/<date>/ (the run then loads them)."""
+    try:
+        return len(dtab.get_papers(WORK, day)[1])
+    except dtab.MapHubError as e:
+        raise RunError(f"{day}: {e}") from e
+
+
+def back_group() -> list[dt.date]:
+    """The listings of the next backfill run: the next one back_date() gives, then the next
+    ones while the run stays within GROUP_PAPERS papers, never splitting a listing."""
+    dtab.use_listings(dtab.load_config(ROOT / "config-log.json", dt.datetime.now(dtab.EASTERN).date()))
+    first = back_date()
+    days, papers = [first], listing_size(first)
+    while papers < GROUP_PAPERS:
+        day = back_date(skip={d.isoformat() for d in days})
+        if day is None:
+            break
+        try:
+            n = listing_size(day)
+        except RunError:
+            break  # the next run tries it on its own
+        if papers + n > GROUP_PAPERS:
+            break
+        days.append(day)
+        papers += n
+    return days
+
+
 def backfill(once: bool, brief: Briefly) -> None:
-    """Backfill listing after listing (once: one listing) until the usage limit stops it, the
-    survey is complete, or the driver needs the seat."""
+    """Backfill run after run (once: one run) until the usage limit stops it, the survey is
+    complete, or the driver needs the seat. A run holds adjacent listings up to GROUP_PAPERS
+    papers (back_group), scored together, each written to its own table, with one commit."""
     first = True
     while True:
-        date = back_date()
+        days = back_group()
+        what = days[0] if len(days) == 1 else f"{min(days)} to {max(days)}"
         if first:
-            brief.heading(f"Backfilling from {date}")
+            brief.heading(f"Backfilling from {max(days)}")
             say(f"Columns: {', '.join(active_participants(legacy=True))}", full_only=True)
             first = False
-        say(f"Backfilling {date}", full_only=True)
+        say(f"Backfilling {what}", full_only=True)
+        run = prepare_run([d.isoformat() for d in days], daily=False)
         try:
-            summary = score(date)
+            summary = run_group(run)
             if summary is None:
-                raise RunError(f"no table was written for {date}; the scorer's output above says why")
+                raise RunError(f"no table was written for {what}; the scorer's output above says why")
         except Incomplete:
-            raise  # a usage limit: the next run finishes the day
+            raise  # a usage limit: the next run finishes it
         except RunError as e:
-            if not record_failure(date, e):
+            aside = [record_failure(d, e) for d in days]
+            if not all(aside):
                 raise
-            # A listing that keeps failing does not hold up the rest of the survey.
-            set_aside_note(date, e)
+            # Listings that keep failing do not hold up the rest of the survey.
+            for d in days:
+                set_aside_note(d, e)
+            shutil.rmtree(run, ignore_errors=True)
             if once:
                 break
             continue
-        clear_failure(date)
-        say(f"Committed locally: {commit_locally()}", full_only=True)
-        brief.listing(date, summary)
+        for d in days:
+            clear_failure(d)
+        say(f"Committed locally: {commit_group(run)}", full_only=True)
+        group_lines(brief, summary)
         if once:
             break
         if unattended() and ((STATE / "yield").exists() or (STATE / "stop").exists()):  # the driver's flags

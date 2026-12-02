@@ -216,7 +216,7 @@ def coverage(out: Path, months: list[str]) -> None:
     """The snapshot's astro-ph papers of each month against arXiv's listing page, and the gaps in
     astro-ph's own numbering before April 2007 (a missing number is a paper the snapshot lacks).
     Both count papers by the month in their ID, as the listing pages do; a paper submitted on a
-    month's last day may carry the next month's ID, so the neighbouring months' files are read too."""
+    month's last day may carry the next month's ID, so the neighboring months' files are read too."""
     import urllib.request
     folder = out / T.oai_set("astro-ph").replace(":", "_")
 

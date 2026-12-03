@@ -28,7 +28,8 @@ def writer(date):
     meta(date.day).parent.mkdir(parents=True, exist_ok=True)
     meta(date.day).write_text('{"a": {}}')
     return [meta(date.day)]
-def fake_write_meta(tables, date, ids, lookup):
+dtab.meta_searches = lambda tables, papers: {}  # the searches over several listings need the network (t2_scorer tests them)
+def fake_write_meta(tables, date, ids, lookup, checked=None):
     if date.day == 28:
         raise dtab.MapHubError("arXiv API refused")
     return writer(date)
@@ -171,6 +172,7 @@ lr.run_group = lambda run: {"dates": {"2005-06-03": {"papers": 1, "empty": False
 lr.commit_group = lambda run: "Table for x (via claude-code)"
 lr.record_failure = lambda *a: False; lr.clear_failure = lambda d: None
 lr.active_participants = lambda legacy=False: ["a"]
+lr.PICKED_UP = True  # these checks are of the flags, not of the code pickup (t5_runs.py)
 def by_hand():
     try:
         lr.backfill(False, lr.Briefly(headed=False))

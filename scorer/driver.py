@@ -626,7 +626,7 @@ def drive() -> int:
     survey_said: dt.date | None = None
     try:
         while not STOP.exists():
-            # Code pickup: each run pulls and merges main first, so code pushed from another
+            # Code pickup: each run that scores merges main first, so code pushed from another
             # computer reaches the runs on its own; when the scorer's own code changed, the driver
             # restarts in place (between runs, so no listing is cut short) to run the new code too.
             if (current := code_version()) and started and current != started:

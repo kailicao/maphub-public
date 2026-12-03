@@ -210,7 +210,9 @@ def run(*args: str, watch_morning: bool = False, quiet: bool = False) -> tuple[i
     yield (stop once the listing it is scoring is done) when the morning listing is due.
     While a weekly limit lasts, the run is a quiet check: its lines are held back, and dropped if
     the limit stops it again. A line of "Weekly limit over" comes before the first request that
-    scores, or at the run's end once the reset time has passed; a run that goes on for
+    scores, or at the run's end once the reset time has passed (a request that scores before the
+    reset, on another seat most likely, says so instead: "Scoring again before the weekly limit's
+    reset …"); a run that goes on for
     HOLD_LIMIT without either has its lines logged as they come, the limit still in force."""
     mode = dtab.log_mode()
     limit_open = weekly_limit() is not None and not quiet
@@ -231,9 +233,14 @@ def run(*args: str, watch_morning: bool = False, quiet: bool = False) -> tuple[i
 
     def over() -> None:
         nonlocal limit_open
+        limit = weekly_limit()
+        until = dt.datetime.fromisoformat(limit["until"]) if limit and limit.get("until") else None
         end_limit()
         limit_open = False
-        log("Weekly limit over")
+        if until and now() < until:  # before its reset: another seat, most likely, not the limit's end
+            log(f"Scoring again before the weekly limit's reset ({dtab.shown(until)}): another seat, or the limit lifted early")
+        else:
+            log("Weekly limit over")
         release()
 
     if mode == "full":
@@ -714,7 +721,10 @@ def limit_line() -> str:
     if not limit.get("ended"):
         return f"{limit['kind']}, until {until}" + ("; checked every 2½ hours (to use another seat: mh --stop, sign in, mh -d)"
                                                     if limit["kind"] == "weekly" else "")
-    return f"none (the last, {limit['kind']}, ended {dtab.shown(dt.datetime.fromisoformat(limit['ended']))})"
+    ended = dt.datetime.fromisoformat(limit["ended"])
+    if ended < dt.datetime.fromisoformat(limit["until"]):  # scoring again before its reset: another seat, most likely
+        return f"none in force (the last, {limit['kind']}, until {until}; scoring again from {dtab.shown(ended)})"
+    return f"none (the last, {limit['kind']}, ended {dtab.shown(ended)})"
 
 
 def problem_line() -> str | None:
@@ -752,6 +762,8 @@ def report() -> int:
         print(f"Driver: not running; stopped {dtab.shown(dt.datetime.fromisoformat(s['since']))}"
               if s.get("since") else "Driver: not running")
     print(f"Tables: {table_range()}; last push {last_push()}")
+    if line := check_line():
+        print(line)
     print(f"Limit: {limit_line()}")
     if problem := problem_line():
         print(f"Last problem: {problem}")
@@ -765,6 +777,23 @@ def report() -> int:
     for text in read_state(STATE / "warned.json").values():
         print(text)
     return 0
+
+
+def check_line() -> str | None:
+    """mh --status's line for the weekly check against arXiv (local_run.py, weekly_check): the
+    listings checked through, and when the next check comes: the first morning run of next
+    week once this week's has run, else the next morning run."""
+    c = read_state(STATE / "checked.json")
+    if not c.get("when"):
+        return None
+    when = dt.datetime.fromisoformat(c["when"])
+    t = now()
+    if when.isocalendar()[:2] == t.isocalendar()[:2]:
+        monday = t.date() + dt.timedelta(days=7 - t.weekday())
+        nxt = f"{monday:%a %b} {monday.day}"
+    else:
+        nxt = "the next morning run"
+    return f"Checked against arXiv through: {c.get('through') or 'nothing yet'} (next check: {nxt})"
 
 
 def flag(path: Path, what: str) -> int:

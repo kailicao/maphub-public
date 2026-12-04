@@ -29,7 +29,42 @@ dtab.http_get = down
 _, _, err = captured(dtab.write_meta, TMP / "tables", dt.date(2005, 9, 27), ids, lambda w: {})
 ok(err.splitlines()[0] == "Warning: DataCite could not be searched for 2005-09-27 (HTTP 503); the viewer looks these "
    "papers up one by one." and "--meta-only 2005-09-27" in err, "short DataCite warning")
+# A search that matches nothing (as the escaped slash of old-style IDs did) shows in the logs as one-by-one lookups
+class Found:
+    def __enter__(self): return self
+    def __exit__(self, *a): return False
+dtab.http_get = lambda url, **kw: json.dumps({"data": []}).encode()
+dtab.urllib.request.urlopen = lambda req, timeout=60: Found()
+lacking, missed = dtab.datacite_check(ids[:12])
+ok(lacking == [] and len(missed) == 12, f"each paper the search misses is looked up and counted: {len(missed)}")
+_, _, err = captured(dtab.write_meta, TMP / "tables", dt.date(2005, 9, 27), ids[:12], lambda w: {})
+ok(err.startswith("Warning: DataCite's search missed 12 of 12 papers for 2005-09-27, each then looked up one by one"),
+   f"more than ONE_BY_ONE_WARN looked up one by one: a warning: {err[:80]}")
+_, _, err = captured(dtab.write_meta, TMP / "tables", dt.date(2005, 9, 27), ids[:3], lambda w: {})
+ok(err.startswith(F + "  DataCite's search missed 3 of 3 papers"), f"a few looked up one by one: the full log only: {err[:60]!r}")
+lacking, missed = dtab.datacite_check(ids[:12], workers=4)
+ok(lacking == [] and len(missed) == 12, "the same with requests at once")
 dtab.http_get, dtab.urllib.request.urlopen = real_get, real_open
+
+# --meta-only over many listings: several listings fill each round, never split; a failed round is left out
+real_check, real_chunk = dtab.datacite_check, dtab.DATACITE_CHUNK
+rounds = []
+def fake_check(ids, workers=1):
+    rounds.append((len(ids), workers))
+    if len(rounds) == 2:
+        raise dtab.MapHubError("DataCite down")
+    return [i for i in ids if i.endswith("00")], [i for i in ids if i.endswith("0")]
+dtab.datacite_check, dtab.DATACITE_CHUNK = fake_check, 2000
+days = [dt.date(2005, 10, d) for d in (3, 4, 5, 6, 7)]
+sizes = (900, 900, 900, 50, 10)
+papers = {d: [f"astro-ph/05{d.day:02d}{k:03d}" for k in range(n)] for d, n in zip(days, sizes)}
+checked, _, err = captured(dtab.meta_searches, TMP / "tables", papers)
+ok([r[0] for r in rounds] == [1800, 960] and all(w == dtab.DATACITE_WORKERS for _, w in rounds),
+   f"rounds of whole listings up to DATACITE_CHUNK papers, DATACITE_WORKERS at once: {rounds}")
+ok(sorted(checked) == days[:2] and len(checked[days[0]][0]) == 9 and len(checked[days[0]][1]) == 90,
+   "each listing gets its own lacking and missed papers; a failed round's listings are left to search alone")
+ok("DataCite could not be searched for 2005-10-05 to 2005-10-07" in err, f"a failed round is said: {err[:90]}")
+dtab.datacite_check, dtab.DATACITE_CHUNK = real_check, real_chunk
 
 # OAI-PMH: the rest said once per mh run, the cache never tried meanwhile
 real_cache = dtab.OAI_CACHE

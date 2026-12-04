@@ -197,9 +197,14 @@ tables2 = G / "tables2"
 dtab.write_tables(tables2, dt.date(2026, 11, 26), [paper("2611.00001")], {"a": {"2611.00001": 5}})
 lr.TABLES = tables2
 calls = []
-saved_fns = (dtab.get_papers, lr.check_due, lr.weekly_check, lr.prepare_run, lr.run_group, lr.commit_group, lr.publish, lr.resting)
-dtab.get_papers = lambda w, d: (dt.date(2026, 12, 2), [paper("2612.00001")])
+saved_fns = (lr.merge_code, dtab.get_papers, dtab.current_listing_date, lr.check_due, lr.weekly_check, lr.prepare_run, lr.run_group, lr.commit_group, lr.publish, lr.resting)
+def no_papers(w, d):
+    raise AssertionError("mh -l fetched a listing's papers")
+dtab.get_papers = no_papers   # mh -l reads only the date; its papers come with the run, when one is due
+dtab.current_listing_date = lambda: dt.date(2026, 12, 2)
 lr.check_due = lambda: True
+lr.merge_code = lambda: calls.append("merge")
+lr.PICKED_UP = False
 lr.weekly_check = lambda brief: ([paper("2611.00010", "2026-11-25")], {"through": "2026-11-27", "when": "w"})
 def prep(dates, daily, late=()):
     calls.append(("run", dates, daily, [p["id"] for p in late], lr.read_state(lr.CHECKED).get("through")))
@@ -212,16 +217,30 @@ lr.publish = lambda confirm: calls.append("publish")
 lr.resting = lambda: set()
 lr.write_state(lr.CHECKED, {"through": "2026-11-20", "when": "old"})
 captured(lr.latest_run, False, lr.Briefly(headed=False))
-ok(calls == [("run", ["2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02"], True, ["2611.00010"], "2026-11-20"),
+ok(calls == ["merge", ("run", ["2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02"], True, ["2611.00010"], "2026-11-20"),
              ("score", "2026-11-27"), "commit", "publish"], f"mh -l's order: {calls}")
 calls.clear()
 lr.weekly_check = lambda brief: ([], {"through": "2026-11-27", "when": "w"})
 dtab.write_tables(tables2, dt.date(2026, 12, 2), [paper("2612.00001")], {"a": {"2612.00001": 5}})
 lr.resting = lambda: {"2026-11-27", "2026-11-30", "2026-12-01"}
+lr.PICKED_UP = False
 captured(lr.latest_run, False, lr.Briefly(headed=False))
-ok(calls == ["publish"], f"the current listing scored and nothing missed: only the push (or its question): {calls}")
-(dtab.get_papers, lr.check_due, lr.weekly_check, lr.prepare_run, lr.run_group, lr.commit_group, lr.publish,
- lr.resting) = saved_fns
+ok(calls == ["publish"], f"the current listing scored and nothing missed: only the push (or its question), no code pickup: {calls}")
+calls.clear()
+lr.PICKED_UP = False
+lr.pick_up_code(); lr.pick_up_code()
+ok(calls == ["merge"], f"a run picks up code once: {calls}")
+(lr.merge_code, dtab.get_papers, dtab.current_listing_date, lr.check_due, lr.weekly_check, lr.prepare_run, lr.run_group,
+ lr.commit_group, lr.publish, lr.resting) = saved_fns
+lr.PICKED_UP = False
+
+# The current listing's date: the feed alone, no metadata
+saved_fl = dtab.fetch_listing, dtab.fetch_metadata
+dtab.fetch_listing = lambda: (dt.date(2026, 12, 3), {"2612.00001": paper("2612.00001")})
+dtab.fetch_metadata = lambda *a, **k: (_ for _ in ()).throw(AssertionError("metadata fetched"))
+ok(dtab.current_listing_date() == dt.date(2026, 12, 3),
+   "the current listing's date from the feed, with no metadata fetched")
+dtab.fetch_listing, dtab.fetch_metadata = saved_fl
 
 # Backfill runs: adjacent listings up to 200 papers, never splitting a listing
 A, B, C = dt.date(2005, 6, 3), dt.date(2005, 6, 2), dt.date(2005, 6, 1)

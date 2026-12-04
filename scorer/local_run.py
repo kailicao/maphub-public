@@ -218,11 +218,31 @@ def sync() -> None:
         rebuild_index()
         git(ROOT, "add", "-A", "-f", "tables/index.json", "tables/empty.json", "tables/top")
         git(ROOT, "rebase", "--continue", env={"GIT_EDITOR": "true"}, check=False)
-    merge_code()
+    if problem := dtab.tables_branch_problem():  # on main, which leaves tables/ out
+        raise RunError(problem)
     # A pull that brought new scorer code restarts this run, so that the run uses it throughout
     # (the scoring, which runs daily_table.py afresh, would; the folding here would not).
     if before and git(ROOT, "rev-parse", "HEAD:scorer", check=False) != before:
         print("The scorer's code changed with the pull; restarting with it.", flush=True)
+        os.execv(sys.executable, [sys.executable, *sys.argv])
+
+
+PICKED_UP = False  # this run's code pickup is done (a run picks up code once, just before it first scores)
+
+
+def pick_up_code() -> None:
+    """The code pickup, just before a run scores (a listing, missed papers, a backfill, or a
+    stopped run finished), never for a run that scores nothing, so that no merge is made for
+    it (RUNNING.md, Local runs). New scorer code restarts the run, which then finds the
+    pickup done and scores with it."""
+    global PICKED_UP
+    if PICKED_UP:
+        return
+    PICKED_UP = True
+    before = git(ROOT, "rev-parse", "HEAD:scorer", check=False)
+    merge_code()
+    if before and git(ROOT, "rev-parse", "HEAD:scorer", check=False) != before:
+        print("The scorer's code changed with the code pickup; restarting with it.", flush=True)
         os.execv(sys.executable, [sys.executable, *sys.argv])
 
 
@@ -823,13 +843,14 @@ def weekly_check(brief: Briefly, now: dt.datetime | None = None) -> tuple[list[d
 def latest_run(confirm: bool, brief: Briefly) -> None:
     """mh -l: the current listing and every listing the morning runs missed, as consecutive
     morning runs, in one run of several listings and one commit, then the push (or its
-    question). The feed is read first, for the current listing's date and papers; the missed
+    question). The feed is read first, for the current listing's date alone (its papers are
+    fetched only if it is to be scored, not when it is scored already); the missed
     days are the weekdays after the latest table and before it (set-aside ones wait); on the
     first morning run of the week, the weekly check adds the papers it finds missing."""
     today = dt.datetime.now(dtab.EASTERN).date()
     dtab.use_listings(dtab.load_config(ROOT / "config-log.json", today))
     try:
-        listing, _ = dtab.get_papers(WORK, None)
+        listing = dtab.current_listing_date()
     except dtab.MapHubError as e:
         raise RunError(str(e)) from e
     have = dtab.index_dates(TABLES)
@@ -843,6 +864,7 @@ def latest_run(confirm: bool, brief: Briefly) -> None:
         say(f"The current listing ({listing}) is already scored; nothing to do.", full_only=True)
         publish(confirm)
         return
+    pick_up_code()  # only now that there is something to score
     run = prepare_run(dates, daily=True, late=late)
     if state:
         write_state(CHECKED, state)  # its papers are in the run now, which is resumed if it stops
@@ -904,6 +926,7 @@ def finish_unfinished(confirm: bool, brief: Briefly) -> None:
         group = dtab.read_json(run / "group.json")
         if not group.get("daily") and group["dates"] and all(d in aside for d in group["dates"]):
             continue  # set aside: tried again when its rest is over
+        pick_up_code()
         say(f"Finishing {run.name}, left unfinished", full_only=True)
         summary = run_group(run)
         if summary is not None:
@@ -914,6 +937,7 @@ def finish_unfinished(confirm: bool, brief: Briefly) -> None:
         if kind == "back" and date.isoformat() in aside:
             continue  # set aside: tried again when its rest is over
         what = "latest listing" if kind == "latest" else "backfill"
+        pick_up_code()
         say(f"Finishing {date}, left unfinished ({what})", full_only=True)
         try:
             wrote = score(date, daily=kind == "latest")
@@ -1119,7 +1143,7 @@ def main() -> int:
     brief = Briefly(headed=False)
     try:
         try:
-            sync()  # may restart this run with new code, so the heading comes after it
+            sync()  # may restart this run with new code, so the heading comes after it (as may the code pickup)
             if args.latest and unattended():
                 brief.heading("Morning run", lazy=True)
             finish_unfinished(confirm, brief)
@@ -1200,6 +1224,7 @@ def backfill(once: bool, brief: Briefly) -> None:
             brief.heading(f"Backfilling from {max(days)}")
             say(f"Columns: {', '.join(active_participants(legacy=True))}", full_only=True)
             first = False
+        pick_up_code()
         say(f"Backfilling {what}", full_only=True)
         run = prepare_run([d.isoformat() for d in days], daily=False)
         try:

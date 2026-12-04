@@ -109,6 +109,9 @@ ARXIV_PAUSE = 3.0  # arXiv API terms: at most one request every 3 seconds
 BUSY_WAITS = (30, 60, 120, 120)  # seconds before retrying a 429 or 503 reply: up to five tries
 DATACITE_URL = "https://api.datacite.org/dois"  # where the viewer gets titles and authors
 DATACITE_BATCH = 100  # DOIs per DataCite search, as in the viewer
+DATACITE_WORKERS = 8  # DataCite requests at once in --meta-only's searches over many listings
+DATACITE_CHUNK = 2000  # papers per round of --meta-only's searches, several listings filling each search
+ONE_BY_ONE_WARN = 10  # papers of one listing looked up one by one above which a run warns: only a few new DOIs lag
 # How the MapHub names itself to arXiv and DataCite; each MapHub sets its own in .env.
 USER_AGENT_DEFAULT = "MapHub (+https://github.com/kailicao/maphub-public; a copy: set MAPHUB_USER_AGENT)"
 user_agent = lambda: os.environ.get("MAPHUB_USER_AGENT") or USER_AGENT_DEFAULT
@@ -972,6 +975,13 @@ def fetch_past_listing(date: dt.date) -> tuple[list[dict], str]:
         return fetch_past_listing_api(date), "arXiv API by submission time"
 
 
+def current_listing_date() -> dt.date:
+    """The current listing's date, from the RSS feed alone: one request, and no metadata, which is
+    fetched only for a listing that is to be scored."""
+    detail(f"Fetching the current listing's date from {RSS_BASE + '+'.join(LISTINGS)}")
+    return fetch_listing()[0]
+
+
 def get_papers(work: Path, date: dt.date | None) -> tuple[dt.date, list[dict]]:
     """Papers for `date` (default: the current listing), from the work dir if saved."""
     if date is not None:
@@ -1659,13 +1669,17 @@ def write_tables(tables: Path, date: dt.date, papers, scores: dict[str, dict[str
     return written
 
 
-def datacite_lacks(ids: list[str]) -> list[str]:
-    """The IDs whose arXiv DOI (10.48550/arXiv.<ID>) DataCite has no record of.
+def datacite_check(ids: list[str], workers: int = 1) -> tuple[list[str], list[str]]:
+    """The IDs whose arXiv DOI (10.48550/arXiv.<ID>) DataCite has no record of, and the IDs
+    its search missed, each then looked up one by one.
 
     Searched in batches like the viewer, each DOI in quotes, then one by one, since DataCite's
     search index can lag behind new DOIs. A batch DataCite refuses (an error reply in the
     400s) is split in halves, down to the one-by-one lookups, as the viewer falls back to
-    them; any other failure (DataCite down, the network) ends the search."""
+    them; any other failure (DataCite down, the network) ends the search. With workers above
+    1, that many requests run at once. The count of lookups is what shows a search that
+    matches nothing: The answer stays right, only slow, so the count is logged (write_meta)."""
+    from concurrent.futures import ThreadPoolExecutor
 
     def search(part: list[str]) -> set[str]:
         query = urllib.parse.urlencode({
@@ -1686,48 +1700,59 @@ def datacite_lacks(ids: list[str]) -> list[str]:
             return search(part[:half]) | search(part[half:])
         return {re.sub(r"^10\.48550/arxiv\.", "", record["id"], flags=re.I) for record in data}
 
-    found: set[str] = set()
-    for start in range(0, len(ids), DATACITE_BATCH):
-        found |= search(ids[start : start + DATACITE_BATCH])
-    lacking = []
-    for pid in ids:
-        if pid in found:
-            continue
+    def lacks(pid: str) -> bool:
         req = urllib.request.Request(f"{DATACITE_URL}/10.48550/arxiv.{pid}?fields[dois]=titles",
                                      headers={"User-Agent": user_agent()})
         try:
             with urllib.request.urlopen(req, timeout=60):
-                pass
+                return False
         except urllib.error.HTTPError as e:
             if e.code != 404:
                 raise MapHubError(f"DataCite lookup of {pid} failed: {e}") from e
-            lacking.append(pid)
+            return True
         except (urllib.error.URLError, TimeoutError) as e:
             raise MapHubError(f"DataCite lookup of {pid} failed: {e}") from e
-    return lacking
+
+    batches = [ids[start : start + DATACITE_BATCH] for start in range(0, len(ids), DATACITE_BATCH)]
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+        found: set[str] = set().union(*pool.map(search, batches)) if batches else set()
+        missed = [pid for pid in ids if pid not in found]
+        lacking = [pid for pid, no in zip(missed, pool.map(lacks, missed)) if no]
+    return lacking, missed
 
 
-def write_meta(tables: Path, date: dt.date, ids: list[str], lookup) -> list[Path]:
+def datacite_lacks(ids: list[str]) -> list[str]:
+    """The IDs whose arXiv DOI DataCite has no record of (datacite_check, one request at a time)."""
+    return datacite_check(ids)[0]
+
+
+def write_meta(tables: Path, date: dt.date, ids: list[str], lookup, checked: tuple | None = None) -> list[Path]:
     """<date>.meta.json beside each Parquet file, for the papers DataCite lacks:
     title, first three authors, author count and primary category, keyed by the
     row's ID. `lookup` maps a list of IDs to their papers, so metadata is needed
     only for those. Written once and never changed; usually there is none. A
-    DataCite failure only warns, since the table is complete without it."""
-    by_month: dict[str, list[str]] = {}
-    for pid in ids:
-        by_month.setdefault(id_parts(pid)[0], []).append(pid)
-    todo = {yymm: month for yymm, month in by_month.items()
-            if not table_path(tables, yymm, date).with_suffix(".meta.json").exists()}
+    DataCite failure only warns, since the table is complete without it. `checked`,
+    (lacking, missed) from a search already made for several listings at once
+    (--meta-only), stands in for the search here."""
+    todo = meta_todo(tables, date, ids)
     if not todo:
         return []
+    wanted = [pid for month in todo.values() for pid in month]
     try:
-        lacking = datacite_lacks([pid for month in todo.values() for pid in month])
+        lacking, missed = checked if checked is not None else datacite_check(wanted)
     except MapHubError as e:  # the table is complete without it: one short line, and the listing goes on
         cause = e.__cause__
         why = f"HTTP {cause.code}" if isinstance(cause, urllib.error.HTTPError) else str(cause or e)[:100]
         log(f"Warning: DataCite could not be searched for {date} ({why}); the viewer looks these papers up one by one.")
         detail(f"  To write the metadata fallback later: python scorer/daily_table.py --meta-only {date}")
         return []
+    if missed:  # the search found these only one by one: a few new DOIs lag, more is a search gone wrong
+        line = f"DataCite's search missed {len(missed)} of {len(wanted)} papers for {date}, each then looked up one by one"
+        if len(missed) > ONE_BY_ONE_WARN:
+            log(f"Warning: {line}; usually only a few new DOIs lag, so the search itself may be wrong "
+                "(tests/t6_live.py checks it).")
+        else:
+            detail(f"  {line}")
     if not lacking:
         return []
     info = lookup(lacking)
@@ -1741,6 +1766,46 @@ def write_meta(tables: Path, date: dt.date, ids: list[str], lookup) -> list[Path
             write_json(path, meta)
             written.append(path)
     return written
+
+
+def meta_todo(tables: Path, date: dt.date, ids: list[str]) -> dict[str, list[str]]:
+    """A listing's papers by ID month, for the months whose fallback is not written yet."""
+    by_month: dict[str, list[str]] = {}
+    for pid in ids:
+        by_month.setdefault(id_parts(pid)[0], []).append(pid)
+    return {yymm: month for yymm, month in by_month.items()
+            if not table_path(tables, yymm, date).with_suffix(".meta.json").exists()}
+
+
+def meta_searches(tables: Path, papers: dict[dt.date, list[str]]) -> dict[dt.date, tuple[list[str], list[str]]]:
+    """DataCite's answers for many listings at once, as write_meta's `checked`: Several listings fill
+    each search (DATACITE_BATCH papers), and DATACITE_WORKERS requests run at once, in rounds of
+    about DATACITE_CHUNK papers, never splitting a listing. A round that fails is left out, and its
+    listings search on their own in write_meta, which warns if DataCite fails again."""
+    wanted = {d: [pid for month in meta_todo(tables, d, ids).values() for pid in month] for d, ids in papers.items()}
+    rounds, current = [], []
+    for d in sorted(wanted):
+        if not wanted[d]:
+            continue
+        if current and sum(len(wanted[x]) for x in current) + len(wanted[d]) > DATACITE_CHUNK:
+            rounds.append(current)
+            current = []
+        current.append(d)
+    if current:
+        rounds.append(current)
+    checked: dict[dt.date, tuple[list[str], list[str]]] = {}
+    for n, days in enumerate(rounds, 1):
+        try:
+            lacking, missed = datacite_check([pid for d in days for pid in wanted[d]], DATACITE_WORKERS)
+        except MapHubError as e:
+            log(f"DataCite could not be searched for {days[0]} to {days[-1]} ({str(e)[:100]}); each listing tries alone")
+            continue
+        lacks, misses = set(lacking), set(missed)
+        for d in days:
+            checked[d] = ([p for p in wanted[d] if p in lacks], [p for p in wanted[d] if p in misses])
+        if len(rounds) > 1:
+            detail(f"  DataCite: round {n} of {len(rounds)} searched ({days[-1]})")
+    return checked
 
 
 def meta_dates(spec: str, tables: Path) -> list[dt.date]:
@@ -1823,14 +1888,18 @@ def tables_branch_problem() -> str | None:
 def meta_dates_written(args, dates: list[dt.date], written: dict[dt.date, list[Path]]) -> int:
     """meta_only's loop: the fallback of each date, added to `written`; the number of dates without a table."""
     failed = 0
+    index = index_dates(args.tables)
+    papers: dict[dt.date, list[str]] = {}
     for date in dates:
-        yymms = index_dates(args.tables).get(date.isoformat())
+        yymms = index.get(date.isoformat())
         if not yymms:
             log(f"{date}: no table; skipped")
             failed += 1
             continue
-        ids = [full_id(yymm, row) for yymm in yymms
-               for row in pq.read_table(table_path(args.tables, yymm, date)).column("id").to_pylist()]
+        papers[date] = [full_id(yymm, row) for yymm in yymms
+                        for row in pq.read_table(table_path(args.tables, yymm, date)).column("id").to_pylist()]
+    checked = meta_searches(args.tables, papers) if len(papers) > 1 else {}
+    for date, ids in papers.items():
         saved = args.work / date.isoformat() / "papers.json"
         known = {p["id"]: p for p in read_json(saved)} if saved.exists() else {}
 
@@ -1838,7 +1907,7 @@ def meta_dates_written(args, dates: list[dt.date], written: dict[dt.date, list[P
             missing = [i for i in wanted if i not in known]
             return {**known, **(fetch_metadata(missing) if missing else {})}
 
-        paths = write_meta(args.tables, date, ids, lookup)
+        paths = write_meta(args.tables, date, ids, lookup, checked.get(date))
         if paths:
             written.setdefault(date, []).extend(paths)
         log(f"{date}: " + (", ".join(f"wrote {p}" for p in paths)

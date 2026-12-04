@@ -64,7 +64,7 @@ A MapHub goes back through earlier listings, from the present backwards to the f
 
 **Where the survey ends.** When a backfill is about to enter a new month, it checks arXiv's monthly listing page for each surveyed listing; once every one shows no paper in that month and the eleven before, the surveyed categories had not yet begun, so the survey is complete. The earliest table, the first weekday of the month the surveyed categories began, is then recorded in `tables/survey.json` (that month's weekdays before their first paper have empty tables, shown as days without an announcement), `mh -bb` says that nothing is left to backfill, and the driver keeps only the morning runs. A page that cannot be read never ends the survey.
 
-**Limits.** The deadline is verified only for 2026. Before 2007, arXiv's metadata snapshot, which past listings can come from, matched arXiv's own monthly listings exactly in the five months checked, with no gaps in astro-ph's numbering ([DEVELOPMENT.md, Coverage check](DEVELOPMENT.md#past-listings)); how complete OAI-PMH's records (and the API's date search, the fallback) are before 2007 is not known. Old-style IDs (before April 2007) are stored as `astro-ph_234` ([Table format](#table-format)).
+**Limits.** The deadline is verified only for 2026. The tables of the legacy survey were checked against arXiv's own monthly listing pages for every month of IDs from April 1992 to November 2026: One paper was missing and has been added, and no table holds a paper whose primary category is outside the listings ([DEVELOPMENT.md, Tables check](DEVELOPMENT.md#past-listings)). Old-style IDs (before April 2007) are stored as `astro-ph_234` ([Table format](#table-format)).
 
 ## Web viewer
 

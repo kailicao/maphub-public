@@ -18,7 +18,8 @@
     --via api            score through the Claude API (ANTHROPIC_API_KEY in .env)
                          instead of Claude Code
 
-(`mh` runs this script.) Every mode first finishes a run left unfinished in .work/,
+(`mh` runs this script.) While the driver runs, -l, -b and -bb started by hand refuse
+(exit 4): the driver scores the listings itself. Every mode first finishes a run left unfinished in .work/,
 say by the usage limit: a backfill run is completed and committed locally, a morning
 run is completed, committed and pushed. A run may hold several listings, scored
 together, each paper written to its own listing's table (daily_table.py --group). New listings get a column for
@@ -133,7 +134,9 @@ def write_state(path: Path, data: dict) -> None:
         path.unlink(missing_ok=True)
         return
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    tmp = path.with_suffix(f"{path.suffix}.{os.getpid()}.tmp")  # written whole, then renamed: no reader sees half a file
+    tmp.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
 
 
 def warn_once(key: str, text: str | None) -> None:
@@ -335,7 +338,7 @@ def run_scorer(args: list[str], what: str, wrote, legacy: bool = False) -> dict 
         return {}
 
 
-EXITS = {0: "done", 1: "an error", 2: "stopped partway", 3: "survey complete"}  # this script's exit codes
+EXITS = {0: "done", 1: "an error", 2: "stopped partway", 3: "survey complete", 4: "the driver is running"}  # this script's exit codes
 
 
 def exit_words(code: int) -> str:
@@ -677,6 +680,46 @@ CHECK_AGE = 3  # weekdays: a listing is checked once it is this old (arXiv's cat
 CHECK_FIRST = dt.timedelta(days=14)  # how far back the first check of a copy looks
 
 
+def announced_on(day: str) -> bool | None:
+    """Whether arXiv announced the listing dated `day`, from its catch-up page of each of the
+    day's listings: True when one lists new submissions, False when each says "No updates for"
+    (a holiday, or an announcement arXiv postponed), None when a page cannot be read."""
+    found = False
+    for i, listing in enumerate(dtab.load_config(ROOT / "config-log.json", dt.date.fromisoformat(day))["listings"]):
+        if i:
+            time.sleep(3)  # arXiv asks clients to space their requests
+        ids = catchup_new(listing, day)
+        if ids is None:
+            return None
+        found = found or bool(ids)
+    return found
+
+
+def settle_holidays(missed: list[str]) -> None:
+    """The missed days just before the current listing, which the run reads from the feed, newest
+    first: each that arXiv's catch-up pages show it did not announce (a holiday, or an
+    announcement it postponed) gets an empty table (its saved papers, none), since its
+    submissions are in the current listing, which arXiv announced after it. The first day
+    announced, or whose page cannot be read, ends the walk: it and every earlier day are rebuilt
+    from their submission windows, as a holiday among them is too (its papers dated one listing
+    early), so that no paper is lost. A day with saved papers was settled by an earlier run."""
+    for d in reversed(missed):
+        saved = WORK / d / "papers.json"
+        if saved.exists():
+            if dtab.read_json(saved):
+                return
+            continue
+        announced = announced_on(d)
+        if announced is None:
+            say(f"{d}: arXiv's catch-up page could not be read; the day is rebuilt from its submission window",
+                full_only=True)
+            return
+        if announced:
+            return
+        dtab.write_json(saved, [])
+        say(f"{d}: no announcement on arXiv's catch-up page (a holiday); an empty table", full_only=True)
+
+
 def weekdays_between(first: str, last: str) -> list[str]:
     """The weekdays after `first` and before `last` (ISO dates), oldest first."""
     day, end, out = dt.date.fromisoformat(first) + dt.timedelta(days=1), dt.date.fromisoformat(last), []
@@ -845,23 +888,48 @@ def latest_run(confirm: bool, brief: Briefly) -> None:
     morning runs, in one run of several listings and one commit, then the push (or its
     question). The feed is read first, for the current listing's date alone (its papers are
     fetched only if it is to be scored, not when it is scored already); the missed
-    days are the weekdays after the latest table and before it (set-aside ones wait); on the
-    first morning run of the week, the weekly check adds the papers it finds missing."""
+    days are the weekdays after the latest table and before it (set-aside ones wait), and those
+    just before it that arXiv did not announce get empty tables (settle_holidays); on the first
+    morning run of the week, the weekly check adds the papers it finds missing.
+
+    A feed with no new submissions is not taken for a holiday on the day: On a weekend it is
+    no listing at all, and on a weekday it may be a holiday or an announcement not out yet,
+    which look alike that morning. Its day gets no table then, and the missed days wait with it,
+    for the next run whose feed lists papers: a later run that day if the announcement was late,
+    else the next listing's, which settles the day from arXiv's catch-up page."""
     today = dt.datetime.now(dtab.EASTERN).date()
     dtab.use_listings(dtab.load_config(ROOT / "config-log.json", today))
     try:
-        listing = dtab.current_listing_date()
+        feed_date, count = dtab.current_listing()
     except dtab.MapHubError as e:
         raise RunError(str(e)) from e
     have = dtab.index_dates(TABLES)
+    listing = feed_date if count else None  # the current listing, when the feed lists papers
+    if feed_date.weekday() >= 5:
+        listing = None
+        say(f"The feed is dated {feed_date}, a weekend day without a listing.", full_only=True)
+    elif not count and feed_date.isoformat() not in have:
+        say(f"The feed dated {feed_date} lists no new submissions: a holiday, or an announcement not out yet. "
+            "The day gets its table once the next listing is out, from arXiv's catch-up page.",
+            full_only=unattended())
     latest = max(have) if have else None
-    missed = [d for d in weekdays_between(latest, listing.isoformat()) if d not in resting()] if latest else []
-    dates = missed + ([listing.isoformat()] if listing.isoformat() not in have else [])
+    missed = [d for d in weekdays_between(latest, feed_date.isoformat()) if d not in resting()] if latest else []
+    if not listing:
+        if missed:
+            say(f"{len(missed)} missed day{'s' if len(missed) != 1 else ''} ({date_span(missed)}) wait for the next "
+                "listing in the feed, which tells a holiday from a listing", full_only=True)
+        missed = []
+    elif listing.isoformat() not in have:
+        settle_holidays(missed)
+    dates = missed + ([listing.isoformat()] if listing and listing.isoformat() not in have else [])
     late, state = weekly_check(brief) if check_due() and have else ([], None)
     if not dates and not late:
         if state:
             write_state(CHECKED, state)
-        say(f"The current listing ({listing}) is already scored; nothing to do.", full_only=True)
+        if listing:
+            say(f"The current listing ({listing}) is already scored; nothing to do.", full_only=True)
+        else:
+            say("No listing to score; nothing to do.", full_only=True)
         publish(confirm)
         return
     pick_up_code()  # only now that there is something to score
@@ -873,7 +941,7 @@ def latest_run(confirm: bool, brief: Briefly) -> None:
     summary = run_group(run)
     if summary is not None:
         say(f"Committed locally: {commit_group(run)}", full_only=True)
-        group_lines(brief, summary, listing.isoformat())
+        group_lines(brief, summary, listing.isoformat() if listing else None)
     publish(confirm)
 
 
@@ -1137,6 +1205,11 @@ def main() -> int:
     VIA = args.via
     if args.back_all:
         args.back = 2
+    if (args.latest or args.back) and driver_scores():
+        print("Refused: the driver is running (mh --status) and scores the listings itself; a scoring run by hand "
+              "would score alongside it. Stop the driver first (mh --stop), or leave the listings to it.",
+              file=sys.stderr)
+        return 4
     confirm = not args.yes
     sys.stdout.reconfigure(line_buffering=True)  # keep our lines in order with the scorer's
     os.environ.setdefault("MAPHUB_RUN", f"{os.getpid()}-{dt.datetime.now().timestamp():.0f}")  # one run, for the scorer's once-a-run notes
@@ -1174,6 +1247,16 @@ def main() -> int:
             return 1
     finally:
         brief.flush()  # listings grouped for the brief log and not yet said
+
+
+def driver_scores() -> bool:
+    """Whether a scoring run started by hand would run alongside the driver (maphub-public's
+    CLAUDE.md: while the driver runs, run no scoring command by hand). The driver's own runs
+    (MAPHUB_UNATTENDED) are its, and pass."""
+    if unattended():
+        return False
+    import driver
+    return driver.running()
 
 
 def waiting_text() -> str:

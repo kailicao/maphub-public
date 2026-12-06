@@ -133,7 +133,7 @@ def read_state(path: Path) -> dict:
 
 def write_state(path: Path, data: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")  # written whole, then renamed: mh --status never reads half a file
+    tmp = path.with_suffix(f"{path.suffix}.{os.getpid()}.tmp")  # written whole, then renamed: mh --status never reads half a file
     tmp.write_text(json.dumps(data) + "\n", encoding="utf-8")
     os.replace(tmp, path)
 

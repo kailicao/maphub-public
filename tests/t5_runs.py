@@ -197,11 +197,14 @@ tables2 = G / "tables2"
 dtab.write_tables(tables2, dt.date(2026, 11, 26), [paper("2611.00001")], {"a": {"2611.00001": 5}})
 lr.TABLES = tables2
 calls = []
-saved_fns = (lr.merge_code, dtab.get_papers, dtab.current_listing_date, lr.check_due, lr.weekly_check, lr.prepare_run, lr.run_group, lr.commit_group, lr.publish, lr.resting)
+saved_fns = (lr.merge_code, dtab.get_papers, dtab.current_listing, lr.check_due, lr.weekly_check, lr.prepare_run, lr.run_group, lr.commit_group, lr.publish, lr.resting,
+             lr.announced_on, lr.WORK)
 def no_papers(w, d):
     raise AssertionError("mh -l fetched a listing's papers")
 dtab.get_papers = no_papers   # mh -l reads only the date; its papers come with the run, when one is due
-dtab.current_listing_date = lambda: dt.date(2026, 12, 2)
+dtab.current_listing = lambda: (dt.date(2026, 12, 2), 5)
+lr.announced_on = lambda d: True     # every missed day announced, unless a case says otherwise
+lr.WORK = G / "work-l"
 lr.check_due = lambda: True
 lr.merge_code = lambda: calls.append("merge")
 lr.PICKED_UP = False
@@ -230,16 +233,72 @@ calls.clear()
 lr.PICKED_UP = False
 lr.pick_up_code(); lr.pick_up_code()
 ok(calls == ["merge"], f"a run picks up code once: {calls}")
-(lr.merge_code, dtab.get_papers, dtab.current_listing_date, lr.check_due, lr.weekly_check, lr.prepare_run, lr.run_group,
- lr.commit_group, lr.publish, lr.resting) = saved_fns
+# A weekend: the feed is dated Saturday or Sunday with no papers, which is no listing; the missed
+# days wait for the next listing in the feed, which tells a holiday from a listing
+lr.check_due = lambda: False
+def mh_l(feed, papers):
+    calls.clear()
+    dtab.current_listing = lambda: (dt.date(2026, 12, feed), papers)
+    lr.PICKED_UP = False
+    captured(lr.latest_run, False, lr.Briefly(headed=False))
+    return calls[1][1] if len(calls) > 1 and calls[0] == "merge" else list(calls)
+def table(*days):
+    for day in days:
+        dtab.write_tables(tables2, dt.date(2026, 12, day), [paper(f"2612.000{day:02d}")], {"a": {f"2612.000{day:02d}": 5}})
+def holiday(day):
+    return lr.WORK / f"2026-12-{day:02d}" / "papers.json"
+ok(mh_l(5, 0) == ["publish"], f"on a Saturday, no table, and the missed Thursday and Friday wait: {calls}")
+ok(mh_l(6, 0) == ["publish"], f"on a Sunday, the same: {calls}")
+asked = []
+lr.announced_on = lambda d: asked.append(d) or True
+ok(mh_l(7, 5) == ["2026-12-03", "2026-12-04", "2026-12-07"] and asked == ["2026-12-04"],
+   f"Monday's listing with the missed days; Friday announced, so the walk back stops there: {calls}, {asked}")
+table(3, 4, 7)
+# A weekday feed with no papers: a holiday, or an announcement not out yet; no table that day
+ok(mh_l(8, 0) == ["publish"], f"an empty weekday feed: no table that day: {calls}")
+# The next listing is out: the day before it, which arXiv did not announce, gets an empty table
+lr.announced_on = lambda d: d != "2026-12-08"
+ok(mh_l(9, 5) == ["2026-12-08", "2026-12-09"] and json.loads(holiday(8).read_text()) == [],
+   f"a day arXiv did not announce, just before the current listing: an empty table: {calls}")
+holiday(8).unlink()
+lr.announced_on = lambda d: None
+ok(mh_l(9, 5) == ["2026-12-08", "2026-12-09"] and not holiday(8).exists(),
+   f"a catch-up page that cannot be read: the day is rebuilt from its window, as before: {calls}")
+table(8, 9)
+# A holiday followed by a missed listing (Labor Day with the host down): rebuilt, so that no paper is lost
+lr.announced_on = lambda d: d != "2026-12-10"
+ok(mh_l(14, 5) == ["2026-12-10", "2026-12-11", "2026-12-14"] and not holiday(10).exists(),
+   f"a holiday with a rebuilt listing after it: rebuilt too, its papers dated one listing early, none lost: {calls}")
+# Holidays in a row just before the current listing: each an empty table
+lr.announced_on = lambda d: False
+ok(mh_l(14, 5) == ["2026-12-10", "2026-12-11", "2026-12-14"]
+   and json.loads(holiday(10).read_text()) == [] and json.loads(holiday(11).read_text()) == [],
+   f"two days arXiv did not announce, just before the current listing: both empty tables: {calls}")
+holiday(10).unlink(); holiday(11).unlink()
+# Saved papers settle a day already: a listing's papers end the walk, with no page asked
+holiday(11).write_text(json.dumps([paper("2612.00011")]))
+lr.announced_on = lambda d: (_ for _ in ()).throw(AssertionError("catch-up page asked"))
+ok(mh_l(14, 5) == ["2026-12-10", "2026-12-11", "2026-12-14"] and not holiday(10).exists(),
+   f"a day whose papers are saved ends the walk: {calls}")
+calls.clear()
+(lr.merge_code, dtab.get_papers, dtab.current_listing, lr.check_due, lr.weekly_check, lr.prepare_run, lr.run_group,
+ lr.commit_group, lr.publish, lr.resting, lr.announced_on, lr.WORK) = saved_fns
 lr.PICKED_UP = False
 
 # The current listing's date: the feed alone, no metadata
 saved_fl = dtab.fetch_listing, dtab.fetch_metadata
 dtab.fetch_listing = lambda: (dt.date(2026, 12, 3), {"2612.00001": paper("2612.00001")})
 dtab.fetch_metadata = lambda *a, **k: (_ for _ in ()).throw(AssertionError("metadata fetched"))
-ok(dtab.current_listing_date() == dt.date(2026, 12, 3),
-   "the current listing's date from the feed, with no metadata fetched")
+ok(dtab.current_listing() == (dt.date(2026, 12, 3), 1),
+   "the current listing's date and size from the feed, with no metadata fetched")
+for day, says in ((5, "weekend"), (8, "not out yet")):
+    dtab.fetch_listing = lambda day=day: (dt.date(2026, 12, day), {})
+    try:
+        dtab.get_papers(G / "work-feed", None)
+        ok(False, f"daily_table.py writes no table for an empty feed dated Dec {day}")
+    except dtab.MapHubError as e:
+        ok(says in str(e) and not (G / "work-feed" / f"2026-12-{day:02d}").exists(),
+           f"daily_table.py writes no table for an empty feed dated Dec {day}, saving nothing: {e}")
 dtab.fetch_listing, dtab.fetch_metadata = saved_fl
 
 # Backfill runs: adjacent listings up to 200 papers, never splitting a listing
@@ -261,6 +320,23 @@ dtab.write_tables(tables3, dt.date(2005, 6, 2), [paper("0506.0001")], {"a": {"05
 lr.TABLES = tables3
 ok(lr.back_date() == dt.date(2005, 6, 1) and lr.back_date(skip={"2005-06-01"}) is None,
    "a run does not cross into another month going back (the survey's beginning is checked on its own run)")
+
+# While the driver runs, a scoring run started by hand refuses; the driver's own runs go on
+real_running = drv.running
+drv.running = lambda: True
+os.environ.pop("MAPHUB_UNATTENDED", None)
+ok(lr.driver_scores(), "a run by hand while the driver runs: refused")
+real_argv = sys.argv
+sys.argv = ["local_run.py", "-l"]
+code, out, err = captured(lr.main)
+ok(code == 4 and err.startswith("Refused: the driver is running"),
+   f"mh -l by hand while the driver runs: exit 4, said without 'Error:', so not the driver's last problem: {code} {err!r}")
+os.environ["MAPHUB_UNATTENDED"] = "1"
+ok(not lr.driver_scores(), "the driver's own run: not refused")
+os.environ.pop("MAPHUB_UNATTENDED")
+drv.running = lambda: False
+ok(not lr.driver_scores(), "no driver: not refused")
+drv.running, sys.argv = real_running, real_argv
 
 # mh --status: the check's line
 drv.STATE = lr.STATE

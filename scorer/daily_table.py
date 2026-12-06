@@ -975,11 +975,12 @@ def fetch_past_listing(date: dt.date) -> tuple[list[dict], str]:
         return fetch_past_listing_api(date), "arXiv API by submission time"
 
 
-def current_listing_date() -> dt.date:
-    """The current listing's date, from the RSS feed alone: one request, and no metadata, which is
-    fetched only for a listing that is to be scored."""
+def current_listing() -> tuple[dt.date, int]:
+    """The current listing's date and its number of new submissions, from the RSS feed alone: one
+    request, and no metadata, which is fetched only for a listing that is to be scored."""
     detail(f"Fetching the current listing's date from {RSS_BASE + '+'.join(LISTINGS)}")
-    return fetch_listing()[0]
+    date, items = fetch_listing()
+    return date, len(items)
 
 
 def get_papers(work: Path, date: dt.date | None) -> tuple[dt.date, list[dict]]:
@@ -1002,6 +1003,18 @@ def get_papers(work: Path, date: dt.date | None) -> tuple[dt.date, list[dict]]:
     detail(f"Fetching the current listing from {RSS_BASE + '+'.join(LISTINGS)}")
     listing_date, rss = fetch_listing()
     ids = list(rss)
+    if listing_date.weekday() >= 5 and not ids:
+        # arXiv announces nothing on weekends; the feed's date is then the day's own, not a listing's.
+        raise MapHubError(
+            f"the feed is dated {listing_date}, a weekend day without an arXiv listing"
+        )
+    if not ids:
+        # A holiday and an announcement not out yet look alike on the morning: no table now.
+        # mh -l settles the day from arXiv's catch-up page once the next listing is out.
+        raise MapHubError(
+            f"the feed dated {listing_date} lists no new submissions: a holiday, or an announcement "
+            "not out yet; no table is written now (mh -l settles the day once the next listing is out)"
+        )
     if date is not None and date != listing_date:
         raise MapHubError(
             f"no saved papers for {date}, and the current arXiv listing is dated "
@@ -1011,12 +1024,6 @@ def get_papers(work: Path, date: dt.date | None) -> tuple[dt.date, list[dict]]:
     if saved.exists():  # the default date's papers were fetched by an earlier run
         detail(f"Papers for {listing_date}: loaded from {saved}")
         return listing_date, read_json(saved)
-    if not ids:
-        # arXiv announced nothing for this date (a holiday): the empty listing gets an
-        # empty table, which the viewer shows as a day without an announcement.
-        log(f"Listing dated {listing_date}: no new submissions (no announcement: an arXiv holiday?)")
-        write_json(saved, [])
-        return listing_date, []
     detail(f"Listing dated {listing_date}: {len(ids)} new submissions; fetching metadata")
     try:
         meta = fetch_metadata(ids, required=False)

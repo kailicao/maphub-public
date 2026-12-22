@@ -1,0 +1,2896 @@
+{
+ "31936": {
+  "title": "Skill2Env: Reinforcing Agents with Collective Skills",
+  "authors": [
+   "Binfeng Xu",
+   "Jian Hu",
+   "Hao Zhang"
+  ],
+  "n_authors": 8,
+  "primary": "cs.AI"
+ },
+ "31951": {
+  "title": "Near-Infrared Combination Bands of Cosmic Fullerenes: C60/C70 Contributions in Tc 1 and Implications for Other Sources",
+  "authors": [
+   "Jianzhi Xu",
+   "Jiaqi Xin",
+   "Gao-Lei Hou"
+  ],
+  "n_authors": 3,
+  "primary": "astro-ph.GA"
+ },
+ "31962": {
+  "title": "Linguistic Cartography: Metric Spatial and Hierarchical Platial Representations in Language Models",
+  "authors": [
+   "Yiwei Zhang",
+   "Zhangyu Wang",
+   "Song Gao"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "31965": {
+  "title": "Probing magnetar central engines in short GRBs through fallback accretion and extended X-ray emission",
+  "authors": [
+   "Ankur Ghosh",
+   "Pal Vivek Akhileshwar",
+   "Jagdish C. Joshi"
+  ],
+  "n_authors": 5,
+  "primary": "astro-ph.HE"
+ },
+ "31967": {
+  "title": "Organizational AGI: From Autonomous Agents to Self-Evolving Organizations",
+  "authors": [
+   "Cheng Yang",
+   "Youjin Wang",
+   "Kun Liu"
+  ],
+  "n_authors": 12,
+  "primary": "cs.AI"
+ },
+ "31979": {
+  "title": "Towards Scalable Discovery and Explanation of Sparse Neurons That Shape Model Behavior",
+  "authors": [
+   "Yuejia Li",
+   "Chenhao Yang",
+   "Xiyuan Yang"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "31986": {
+  "title": "Learning Transferable Interaction Capabilities in Omni-modal LLMs",
+  "authors": [
+   "Xingrui Wang",
+   "Nilesh Kulkarni",
+   "Varun Nagaraja"
+  ],
+  "n_authors": 4,
+  "primary": "cs.AI"
+ },
+ "32021": {
+  "title": "A Fold Within a Fold: Protecting Sensitive Biomolecular Designs via Protein Steganography",
+  "authors": [
+   "Lixin Chen",
+   "Jiale Zhou",
+   "Xun Lin"
+  ],
+  "n_authors": 8,
+  "primary": "cs.AI"
+ },
+ "32024": {
+  "title": "STAGE: Scaling Task-Specific LoRA Generation from Few-Shot Examples",
+  "authors": [
+   "Md Sajid Ahmed",
+   "Chenjia Li",
+   "Jiaqi Wang"
+  ],
+  "n_authors": 4,
+  "primary": "cs.AI"
+ },
+ "32025": {
+  "title": "Edge-on outer orbits of Gaia DR4 eclipsing binaries, confirmed as tertiaries by ZTF and TESS eclipse timing",
+  "authors": [
+   "Md Rashadul Islam"
+  ],
+  "n_authors": 1,
+  "primary": "astro-ph.SR"
+ },
+ "32030": {
+  "title": "Causality-Guided Proactive Research Agents for Personalized Medication Recommendation",
+  "authors": [
+   "Xiaoyan Zhao",
+   "Xiang Li",
+   "Zipeng Zhan"
+  ],
+  "n_authors": 8,
+  "primary": "cs.AI"
+ },
+ "32044": {
+  "title": "Concentrated Gradients Amplify Forgetting: Dominant-direction Projection for Continual Multimodal Learning",
+  "authors": [
+   "Chengxiang Huang",
+   "Haopeng Zhang",
+   "Yuzhe Han"
+  ],
+  "n_authors": 7,
+  "primary": "cs.AI"
+ },
+ "32055": {
+  "title": "FoRSE: Foreground-Guided Residual Spatiotemporal Enhancement for Mitigating Temporal Hallucinations in Video-LLMs",
+  "authors": [
+   "Nguyen Duc Minh",
+   "Vu Tran Xuan",
+   "Duc Thang Nguyen"
+  ],
+  "n_authors": 7,
+  "primary": "cs.AI"
+ },
+ "32088": {
+  "title": "Lucky Runs or Real Lessons? Evidence-Gated Memory for Self-Improving Multimodal Agents",
+  "authors": [
+   "Munan Ning",
+   "Hao Li",
+   "Li Yuan"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "32095": {
+  "title": "Single-Scan Brain-Age Outpaces Two-Scan Pace Models",
+  "authors": [
+   "İlke Zülal İbicek",
+   "Ömer Faruk Durugöl",
+   "Bernhard Kainz"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "32110": {
+  "title": "Learning Composable Transition Representations for Visual Navigation",
+  "authors": [
+   "Changqing Zhou",
+   "Han Zhang",
+   "Shanzhi Gu"
+  ],
+  "n_authors": 7,
+  "primary": "cs.AI"
+ },
+ "32115": {
+  "title": "ChipSeer: Bringing Visual Intelligence to Chip Physical Design",
+  "authors": [
+   "Shuo Ren",
+   "Zhiyuan He",
+   "Libo Shen"
+  ],
+  "n_authors": 6,
+  "primary": "cs.AI"
+ },
+ "32133": {
+  "title": "Spatial Offsets between X-ray and TeV Emission from a Single Pulsar-Injected Electron Population in Magnetic-Mirage Halos",
+  "authors": [
+   "Jiaxu Sun",
+   "Yiwei Bao",
+   "Yang Chen"
+  ],
+  "n_authors": 3,
+  "primary": "astro-ph.HE"
+ },
+ "32176": {
+  "title": "DISA: A Depth-Indexed Safety Audit for Looped Language Models",
+  "authors": [
+   "Zesheng Shi",
+   "Yuxuan Zhou"
+  ],
+  "n_authors": 2,
+  "primary": "cs.AI"
+ },
+ "32185": {
+  "title": "Extract Broadly, Calibrate Locally: Formulation-aware Multi-Fidelity Learning for Flame-Retardant Polymers",
+  "authors": [
+   "Neyan Zhao",
+   "Dichang Zhang",
+   "Jiaqi Deng"
+  ],
+  "n_authors": 5,
+  "primary": "cs.AI"
+ },
+ "32186": {
+  "title": "ReSink: Why Retaining Recurrent State Breaks Attention Sinks in Hybrid LLM",
+  "authors": [
+   "Mingfei Lu",
+   "Xixuan Hao",
+   "Zinuo Li"
+  ],
+  "n_authors": 5,
+  "primary": "cs.AI"
+ },
+ "32188": {
+  "title": "R2GSkills: Circuit Dataset Construction Harness with Repair Knowledge",
+  "authors": [
+   "Shan Shen",
+   "Ao Yang",
+   "Zewei Zhou"
+  ],
+  "n_authors": 8,
+  "primary": "cs.AI"
+ },
+ "32202": {
+  "title": "It takes two to broaden: Close pairs in Gaia DR4 epoch images - Relative astrometry and flux ratios below 250 mas",
+  "authors": [
+   "Thomas Marquart"
+  ],
+  "n_authors": 1,
+  "primary": "astro-ph.SR"
+ },
+ "32208": {
+  "title": "A Unified Theoretical Framework for AI-Empowered Research: Unifying Ecosystems, Processes, Collaborations, and Thinking Paradigms",
+  "authors": [
+   "Feng Xiong",
+   "Xinguo Yu",
+   "Hon Wai Leong"
+  ],
+  "n_authors": 4,
+  "primary": "cs.AI"
+ },
+ "32217": {
+  "title": "MoE-Suika: Reusing Quantized Draft Weights for Lossless MoE Expert Offloading",
+  "authors": [
+   "Peirui Liu",
+   "Jiacheng Liu",
+   "Han Yang"
+  ],
+  "n_authors": 6,
+  "primary": "cs.AI"
+ },
+ "32220": {
+  "title": "Cell-RSI: Recursive Self-Improvement Agents for Cell State Evolution in Embryo Development",
+  "authors": [
+   "Yang Liu",
+   "He Wang",
+   "Qianqian Xu"
+  ],
+  "n_authors": 6,
+  "primary": "cs.AI"
+ },
+ "32236": {
+  "title": "AMHSTrafficLab: An Industrial Benchmark for Routing and Regional Traffic Control in Large-Scale Resource-Competitive Transport Networks",
+  "authors": [
+   "Wenyu He",
+   "Qiusheng Zhao",
+   "Tiancheng Cai"
+  ],
+  "n_authors": 8,
+  "primary": "cs.AI"
+ },
+ "32245": {
+  "title": "Skill-$π$: Skill-Policy Co-Evolution for Self-Improving Multimodal Reasoning",
+  "authors": [
+   "Pingyi Miao",
+   "Xianlai Chen",
+   "Yunbo Wang"
+  ],
+  "n_authors": 4,
+  "primary": "cs.AI"
+ },
+ "32251": {
+  "title": "Scattering Can Mimic a Deficit of Halo Gas in Fast Radio Burst Surveys",
+  "authors": [
+   "Dao-Hong Zhai",
+   "F. Y. Wang",
+   "Z. G. Dai"
+  ],
+  "n_authors": 3,
+  "primary": "astro-ph.HE"
+ },
+ "32257": {
+  "title": "Runtime Intervention for Reliable Coding Agents",
+  "authors": [
+   "Zhonghao Jiang",
+   "Haoye Wang",
+   "Jiakun Liu"
+  ],
+  "n_authors": 6,
+  "primary": "cs.AI"
+ },
+ "32309": {
+  "title": "Semantic dynamics of LLM agent populations as an early warning of hidden cooperation",
+  "authors": [
+   "Andrey Seryakov",
+   "Max Gordeev",
+   "Ivan Lyaptsev"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "32310": {
+  "title": "GEAR: Co-evolving Grounded VLM Agents with Environment-Aligned Rubrics",
+  "authors": [
+   "Sikai Bai",
+   "Haoxi Li",
+   "Shuaicheng Li"
+  ],
+  "n_authors": 6,
+  "primary": "cs.AI"
+ },
+ "32326": {
+  "title": "MiaodaBench: Benchmarking End-to-End Application Construction",
+  "authors": [
+   "Daxiang Dong",
+   "Haoran Wang",
+   "Chunhua Luo"
+  ],
+  "n_authors": 16,
+  "primary": "cs.AI"
+ },
+ "32327": {
+  "title": "Spectroscopic and JWST analysis of the acetylene isotopologe $^{13}$CCH$_2$",
+  "authors": [
+   "R. P. P. P. M. Rijpers",
+   "A. M. Arabhavi",
+   "M. Melosso"
+  ],
+  "n_authors": 9,
+  "primary": "astro-ph.GA"
+ },
+ "32335": {
+  "title": "Continuum reverberation mapping of active galactic nuclei with Gaia DR4. Photometric and spectroscopic constraints on accretion-disc sizes",
+  "authors": [
+   "F. Pozo Nuñez",
+   "J. W. Seib"
+  ],
+  "n_authors": 2,
+  "primary": "astro-ph.GA"
+ },
+ "32340": {
+  "title": "Knowledge-Guided On-Policy Self Distillation for Medical MLLMs Continual Learning",
+  "authors": [
+   "Pingyi Miao",
+   "Xianlai Chen",
+   "Yunbo Wang"
+  ],
+  "n_authors": 6,
+  "primary": "cs.AI"
+ },
+ "32345": {
+  "title": "MUSEA: Towards Sample-Efficient Recursive Self-Improvement in Algorithm Synthesis",
+  "authors": [
+   "Rui Zhang",
+   "Chengzhe Feng",
+   "Jiaqi Cui"
+  ],
+  "n_authors": 6,
+  "primary": "cs.AI"
+ },
+ "32351": {
+  "title": "Gravitational Waves, Neutrinos and Light Curves of Black Hole Supernovae",
+  "authors": [
+   "Oliver Eggenberger Andersen",
+   "Evan O'Connor",
+   "Shuai Zha"
+  ],
+  "n_authors": 4,
+  "primary": "astro-ph.HE"
+ },
+ "32378": {
+  "title": "Staged directed acyclic graphs for context-specific causal discovery in health data",
+  "authors": [
+   "Manuele Leonelli"
+  ],
+  "n_authors": 1,
+  "primary": "cs.AI"
+ },
+ "32386": {
+  "title": "Coconut Tree: Adaptive Branching for Continuous Latent Reasoning",
+  "authors": [
+   "Benjamin Patrick Evans",
+   "Sumitra Ganesh",
+   "Leo Ardon"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "32411": {
+  "title": "Topology Is All You Need in Latent Spaces: Exact Predictive Shape from Hamiltonian Rollouts to Zeta Arithmetic",
+  "authors": [
+   "Teerth Sharma",
+   "Aman Bhardwaj"
+  ],
+  "n_authors": 2,
+  "primary": "cs.AI"
+ },
+ "32416": {
+  "title": "DuplexCUA-Bench: Benchmarking Full-Duplex Voice Agents for Computer Use",
+  "authors": [
+   "Jingduo Pan",
+   "Kaidi Yang",
+   "Junfang Wang"
+  ],
+  "n_authors": 9,
+  "primary": "cs.AI"
+ },
+ "32422": {
+  "title": "Interpreting the Diffuse Supernova Neutrino Background Signal: Flux and Spectral Hardness",
+  "authors": [
+   "Andrew Caruso",
+   "Shunsaku Horiuchi",
+   "Tomoya Kinugawa"
+  ],
+  "n_authors": 4,
+  "primary": "astro-ph.HE"
+ },
+ "32424": {
+  "title": "VibeArena: Self-Evolving Executable Worlds for Embodied Agents",
+  "authors": [
+   "Dongli Wu",
+   "Hongye Hou",
+   "Yi Rong"
+  ],
+  "n_authors": 9,
+  "primary": "cs.AI"
+ },
+ "32428": {
+  "title": "Measuring Trust in Persistent AI Memory: Access, Currency, Recall, and Private Memory for Teams of People and Agents",
+  "authors": [
+   "Marvin Danig"
+  ],
+  "n_authors": 1,
+  "primary": "cs.AI"
+ },
+ "32432": {
+  "title": "$π_0$ Does Not Lie: Caustic and Kernel-Checked Hallucination Certificates from the Topology of Answer Collapse",
+  "authors": [
+   "Teerth Sharma"
+  ],
+  "n_authors": 1,
+  "primary": "cs.AI"
+ },
+ "32433": {
+  "title": "Lifted Goal-Directed Causal Reasoning over Relational Models",
+  "authors": [
+   "Malte Luttermann",
+   "Marcel Gehrke",
+   "Ralf Möller"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "32443": {
+  "title": "RAPID: Extreme KV Cache Compression At Near-Full Quality from the Context Alone",
+  "authors": [
+   "Yuval Shemla",
+   "Eldar Kleiner",
+   "Edo Liberty"
+  ],
+  "n_authors": 4,
+  "primary": "cs.AI"
+ },
+ "32444": {
+  "title": "The Behavioral Fingerprint: A Meta Universal Approximation Theorem",
+  "authors": [
+   "Maximus Powers"
+  ],
+  "n_authors": 1,
+  "primary": "cs.AI"
+ },
+ "32448": {
+  "title": "Reasoning under a cover text: the \"last-loop\" memory of a looped transformer can make its chain of thought silent about its computation",
+  "authors": [
+   "Marine Cases-Thomas"
+  ],
+  "n_authors": 1,
+  "primary": "cs.AI"
+ },
+ "32461": {
+  "title": "Machine learning prospects in black hole X-ray modelling",
+  "authors": [
+   "Swarnim Shashank",
+   "Temurbek Mirzaev",
+   "Honghui Liu"
+  ],
+  "n_authors": 3,
+  "primary": "astro-ph.HE"
+ },
+ "32480": {
+  "title": "Metamorphic Novae II. V1405 Cas - Mass Ejection Mechanism",
+  "authors": [
+   "Mariko Kato",
+   "Izumi Hachisu"
+  ],
+  "n_authors": 2,
+  "primary": "astro-ph.SR"
+ },
+ "32483": {
+  "title": "Modeling Temporal and Semantic Contradictions in Bangla YouTube Clickbait",
+  "authors": [
+   "Rafsan Kabir Taaseen",
+   "Mueej Al Basit",
+   "Mahfuz Kamal Sohan"
+  ],
+  "n_authors": 4,
+  "primary": "cs.AI"
+ },
+ "32493": {
+  "title": "First observational appearance of the continuum spectrum of the accretion disc in a sub-Eddington super massive black hole",
+  "authors": [
+   "A. Prieto",
+   "J. A. Fernandez-Ontiveros",
+   "C. Demay"
+  ],
+  "n_authors": 10,
+  "primary": "astro-ph.GA"
+ },
+ "32503": {
+  "title": "Spin Me Right Round: Accretion Spin-up and Spin-down in Wide-Binary Dwarf Carbon Stars",
+  "authors": [
+   "Benjamin R. Roulston",
+   "Alexander Rosmarino",
+   "Lucas Borges Ferreira da Rocha"
+  ],
+  "n_authors": 7,
+  "primary": "astro-ph.SR"
+ },
+ "32512": {
+  "title": "Interactive effects of seasonal-demand characteristics on manufacturing systems",
+  "authors": [
+   "Sanket Bhat",
+   "Ananth Krishnamurthy"
+  ],
+  "n_authors": 2,
+  "primary": "cs.AI"
+ },
+ "32568": {
+  "title": "GainMasque: Auditing Masked Retrieval Gains and Repairing Evidence Integration",
+  "authors": [
+   "Zhongxing Zhang",
+   "Emily K. Vraga",
+   "Jisu Huh"
+  ],
+  "n_authors": 4,
+  "primary": "cs.AI"
+ },
+ "32598": {
+  "title": "Surge-RSI: Benchmarking Frontier Models as Post-Training Researchers",
+  "authors": [
+   "Sushant Mehta",
+   "Suhaas Garre",
+   "Edwin Chen"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "32615": {
+  "title": "Conditional collapsed mass fractions for subgrid modelling",
+  "authors": [
+   "Kerwann Tep",
+   "Dominique Aubert",
+   "Samuel Mesquita"
+  ],
+  "n_authors": 6,
+  "primary": "astro-ph.CO"
+ },
+ "32630": {
+  "title": "How to Be Seen: Polluting Your Own Star as a Beacon to the Galaxy",
+  "authors": [
+   "James Guillochon"
+  ],
+  "n_authors": 1,
+  "primary": "astro-ph.IM"
+ },
+ "32716": {
+  "title": "AuditTraceBench: What Evidence Does an Auditor Need from an Agent Trace?",
+  "authors": [
+   "Yucheng Du",
+   "Yi Nian",
+   "Tiankai Yang"
+  ],
+  "n_authors": 5,
+  "primary": "cs.AI"
+ },
+ "32722": {
+  "title": "When Visible Rules Fail: Rule Violations and Safeguards in Self-Evolving Agents",
+  "authors": [
+   "Binghang Lu",
+   "Lang Cao",
+   "Zheyuan Deng"
+  ],
+  "n_authors": 13,
+  "primary": "cs.AI"
+ },
+ "32739": {
+  "title": "What Can Vision-Language Models Assess from Work Zone Drive-By Video? A Checklist-Oriented Inspection Capability Analysis",
+  "authors": [
+   "Linlin Zhang",
+   "Connor Joyce",
+   "Sowmya Guda"
+  ],
+  "n_authors": 6,
+  "primary": "cs.AI"
+ },
+ "32743": {
+  "title": "GRB 261010A: Evidence for a Compact Binary Merger Origin of a Long Gamma-Ray Burst",
+  "authors": [
+   "Si-Yuan Zhu",
+   "Fu-Wen Zhang",
+   "Hui-Ying Deng"
+  ],
+  "n_authors": 4,
+  "primary": "astro-ph.HE"
+ },
+ "32759": {
+  "title": "A binary's life: Gaia reveals the origin of the first black hole--white dwarf binary",
+  "authors": [
+   "Ataru Tanikawa"
+  ],
+  "n_authors": 1,
+  "primary": "astro-ph.SR"
+ },
+ "32888": {
+  "title": "Code2Anything: Agent Harness and World Model Co-Evolution",
+  "authors": [
+   "Ziyang Xu",
+   "Wei Wu",
+   "Zeyu Zhang"
+  ],
+  "n_authors": 5,
+  "primary": "cs.AI"
+ },
+ "32892": {
+  "title": "Rethinking Data Generation for Long-Horizon Tool Calling",
+  "authors": [
+   "Inderjeet Nair",
+   "Lu Wang",
+   "Mark Dredze"
+  ],
+  "n_authors": 5,
+  "primary": "cs.AI"
+ },
+ "32926": {
+  "title": "GeoSkill: Benchmarking and Evolving Domain Skills for Remote-Sensing Multimodal Agents",
+  "authors": [
+   "Fengxiang Wang",
+   "Yueying Li",
+   "Mingshuo Chen"
+  ],
+  "n_authors": 11,
+  "primary": "cs.AI"
+ },
+ "32951": {
+  "title": "EvoPart: An Open, Lightweight, and Strong Hypergraph Partitioner Evolved with LLM Coder",
+  "authors": [
+   "Yugao Zhu",
+   "Zhicheng Guo",
+   "Shaobo Wang"
+  ],
+  "n_authors": 7,
+  "primary": "cs.AI"
+ },
+ "32967": {
+  "title": "Dark Matter Constraints from Cosmological Matter Power Reconstruction",
+  "authors": [
+   "Roger de Belsunce",
+   "James M. Sullivan",
+   "Mikhail M. Ivanov"
+  ],
+  "n_authors": 6,
+  "primary": "astro-ph.CO"
+ },
+ "32980": {
+  "title": "RadarAgent: Agentic Tool Utilization for Radar-to-Language Understanding",
+  "authors": [
+   "Shuang He",
+   "Yixuan Gao",
+   "Rajalakshmi Nandakumar"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "33023": {
+  "title": "Gaia DR4 Hints at Giant Planet Mass Dependence on Stellar Mass",
+  "authors": [
+   "Yayaati Chachan",
+   "Sarah Blunt",
+   "Jonathan J. Fortney"
+  ],
+  "n_authors": 3,
+  "primary": "astro-ph.EP"
+ },
+ "33034": {
+  "title": "Sader at FinReason Cup 2026: Exact Financial Computation and Audit Verification from Structured Evidence",
+  "authors": [
+   "Tao Yan",
+   "Wentao Song"
+  ],
+  "n_authors": 2,
+  "primary": "cs.AI"
+ },
+ "33053": {
+  "title": "From Failures to Evolution: Behavioral Rubrics for Self-Evolving Agent Harnesses",
+  "authors": [
+   "Ruishan Fang",
+   "Xin Ye",
+   "Huaisheng Zhu"
+  ],
+  "n_authors": 7,
+  "primary": "cs.AI"
+ },
+ "33056": {
+  "title": "Choose Your Moment: Selective Evolution of LLM Agents via Latent Reasoning Dynamics",
+  "authors": [
+   "Wenhao Yuan",
+   "Chenchen Lin",
+   "Jian Chen"
+  ],
+  "n_authors": 6,
+  "primary": "cs.AI"
+ },
+ "33072": {
+  "title": "VISTA Magellanic Clouds (Deep) observations. High-precision astrometry in the centres of the Magellanic Clouds",
+  "authors": [
+   "F. Niederhofer",
+   "M. Libralato",
+   "M. Griggio"
+  ],
+  "n_authors": 11,
+  "primary": "astro-ph.GA"
+ },
+ "33085": {
+  "title": "Diagnostics of Solar Photospheric Magnetic Fields Using G-Band Polarization Signals1",
+  "authors": [
+   "Malay Shukla",
+   "Sergiy Shelyag",
+   "Nitin Yadav"
+  ],
+  "n_authors": 3,
+  "primary": "astro-ph.SR"
+ },
+ "33098": {
+  "title": "Periodic Photometric Variation of Gaia BH4: Ellipsoidal and Doppler Beaming Modulations",
+  "authors": [
+   "Avraham Binnenfeld",
+   "Tsevi Mazeh",
+   "David Ehrenreich"
+  ],
+  "n_authors": 10,
+  "primary": "astro-ph.SR"
+ },
+ "33101": {
+  "title": "Quasi-periodic narrow bright subpulses from a Long-Period Transient J163430+445010",
+  "authors": [
+   "D. J. Zhou",
+   "Y. H. Qu",
+   "H. Xu"
+  ],
+  "n_authors": 30,
+  "primary": "astro-ph.HE"
+ },
+ "33108": {
+  "title": "Stochastic Constraint Sampling for Energy-Based Constraint Satisfaction Problems: A Two-Stage Analysis",
+  "authors": [
+   "Nicolas Schuler",
+   "Vincenzo Scotti",
+   "Raffaela Mirandola"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "33124": {
+  "title": "Edge-on Disk Tomography as a Test Bed for Protoplanetary Disk Chemistry: The Flying Saucer Revealed",
+  "authors": [
+   "Parashmoni Kashyap",
+   "Liton Majumdar",
+   "Anne Dutrey"
+  ],
+  "n_authors": 7,
+  "primary": "astro-ph.EP"
+ },
+ "33168": {
+  "title": "From Digits to Operands: The Granularity of Information Routing in Transformer Arithmetic",
+  "authors": [
+   "Jiamu Kang",
+   "Jieying Tang",
+   "Yangdong Deng"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "33171": {
+  "title": "PostTrainBench-Pro: How Well Can AI Agents Post-Train Domain-Level Capabilities under Controlled Compute?",
+  "authors": [
+   "Zhengxiang Cheng",
+   "Ruixuan Jia",
+   "Yuanning Feng"
+  ],
+  "n_authors": 4,
+  "primary": "cs.AI"
+ },
+ "33216": {
+  "title": "Collective modes and tidal response of a self-interacting ultralight-dark-matter core around a fixed black hole",
+  "authors": [
+   "Manan Nigam",
+   "Subhendu Rakshit"
+  ],
+  "n_authors": 2,
+  "primary": "astro-ph.CO"
+ },
+ "33228": {
+  "title": "How should experience act? Adaptive experience binding for agent self-evolution",
+  "authors": [
+   "Boan Yang",
+   "Leming Shen",
+   "Yuanqing Zheng"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "33261": {
+  "title": "AIDA automates multi-part CAD assembly geometric design from open-ended functional intent",
+  "authors": [
+   "Lingjia Zhang",
+   "Tianze Huang",
+   "Haoyang Zhao"
+  ],
+  "n_authors": 5,
+  "primary": "cs.AI"
+ },
+ "33272": {
+  "title": "Relativistic mean motion resonance breaking as a source of eccentric mergers near supermassive black holes",
+  "authors": [
+   "Jordan W. N. Moncrieff",
+   "Evgeni Grishin",
+   "Fiona H. Panther"
+  ],
+  "n_authors": 4,
+  "primary": "astro-ph.HE"
+ },
+ "33295": {
+  "title": "Personalization in the Age of Large Models",
+  "authors": [
+   "Omid Rafieian",
+   "Yuyan Wang",
+   "Asim Ansari"
+  ],
+  "n_authors": 15,
+  "primary": "cs.AI"
+ },
+ "33323": {
+  "title": "Existence of Large-Scale Rotating-like Velocity Structures in the High-latitude Ulysses Solar Wind Observations",
+  "authors": [
+   "J-B. Dakeyo",
+   "S. D Bale"
+  ],
+  "n_authors": 2,
+  "primary": "astro-ph.SR"
+ },
+ "33327": {
+  "title": "An Independent, Open, and Offline-reproducible Archival Reanalysis of Two JWST MIRI/LRS Transits of the Disintegrating Planet BD+05 4868 Ab: A Repeatable Mid-infrared Dust Spectrum and a Later Red Centroid",
+  "authors": [
+   "David Jiménez Alba"
+  ],
+  "n_authors": 1,
+  "primary": "astro-ph.EP"
+ },
+ "33344": {
+  "title": "The Star Formation History in Local Group Galaxies. II. M33",
+  "authors": [
+   "Yuxi Wang",
+   "Yi Ren",
+   "Biwei Jiang"
+  ],
+  "n_authors": 5,
+  "primary": "astro-ph.GA"
+ },
+ "33351": {
+  "title": "Monitor More, Supervise Less: Cross-Modal Safety Monitoring for Omni-Models",
+  "authors": [
+   "Yupeng Chen",
+   "Sike Xiang",
+   "Jialin Yu"
+  ],
+  "n_authors": 7,
+  "primary": "cs.AI"
+ },
+ "33356": {
+  "title": "Investigating the progenitor of Kepler's supernova remnant with Resolve aboard XRISM",
+  "authors": [
+   "Yoshiaki Kanemaru",
+   "Satoru Katsuda",
+   "Koji Mori"
+  ],
+  "n_authors": 26,
+  "primary": "astro-ph.HE"
+ },
+ "33372": {
+  "title": "FrontierAnimation: Benchmarking the Limits of Coding Agents on Complex 2D and 3D Animation Tasks",
+  "authors": [
+   "Qihang Peng",
+   "Jiawen Qian",
+   "Chunjiang Ge"
+  ],
+  "n_authors": 12,
+  "primary": "cs.AI"
+ },
+ "33378": {
+  "title": "W3B: Recreating Legacy Enterprise Software to Benchmark Web Agents",
+  "authors": [
+   "Borjan Sazdov",
+   "Stefan Krsteski"
+  ],
+  "n_authors": 2,
+  "primary": "cs.AI"
+ },
+ "33402": {
+  "title": "ActView: Policy-Controlled Evidence Exposure for Knowledge Graph Agents",
+  "authors": [
+   "Yifeng Chen"
+  ],
+  "n_authors": 1,
+  "primary": "cs.AI"
+ },
+ "33410": {
+  "title": "A Truncated Disk is Revealed by Light Echoes from an Active Supermassive Black Hole",
+  "authors": [
+   "Catalina Sobrino Figaredo",
+   "Doron Chelouche",
+   "David V. Bowen"
+  ],
+  "n_authors": 11,
+  "primary": "astro-ph.GA"
+ },
+ "33416": {
+  "title": "Escaping the All-Fail Dead Zone: On-Policy Self-Distillation for Agentic Abstention",
+  "authors": [
+   "Jiaxu Li",
+   "Renjie Gu",
+   "Rui Wang"
+  ],
+  "n_authors": 9,
+  "primary": "cs.AI"
+ },
+ "33424": {
+  "title": "M$^3$MoE: Multi-Level Routing Capacity Allocation for Extremely Sparse Multimodal MoE Inference",
+  "authors": [
+   "Baihui Liu",
+   "Yanqi Shi",
+   "Kaiyuan Tian"
+  ],
+  "n_authors": 5,
+  "primary": "cs.AI"
+ },
+ "33435": {
+  "title": "Gaia's Eleven: A 1.31-Day Black Hole Binary and Ten Further Dormant Black Holes discovered through Joint Astrometric and Spectroscopic Modeling of Gaia DR4",
+  "authors": [
+   "Wassim Tenachi",
+   "Rodrigo Ibata",
+   "Salvatore Ferrone"
+  ],
+  "n_authors": 4,
+  "primary": "astro-ph.GA"
+ },
+ "33446": {
+  "title": "Semi-analytical model for the CII and HD far-IR emission from the galaxies",
+  "authors": [
+   "D. N. Kosenko",
+   "S. A. Balashev"
+  ],
+  "n_authors": 2,
+  "primary": "astro-ph.GA"
+ },
+ "33454": {
+  "title": "Li, C, N, and O abundances and $\\mathbf{{}^{12}C/{}^{13}C}$ ratios in open clusters. Evolution and applicability as chemical clocks",
+  "authors": [
+   "V. Bagdonas",
+   "G. Tautvaišienė",
+   "R. Smiljanic"
+  ],
+  "n_authors": 5,
+  "primary": "astro-ph.SR"
+ },
+ "33473": {
+  "title": "Orbital and Spectroscopic Signatures of the MOND External Field Effect in Planetary and Binary Systems",
+  "authors": [
+   "Lorenzo Iorio"
+  ],
+  "n_authors": 1,
+  "primary": "astro-ph.EP"
+ },
+ "33526": {
+  "title": "Assurance-Driven Decomposition of ML-Enabled Systems: A Collaborative Framework for Verifiable Intermediate Outputs in High-Stakes Human-in-the-Loop Domains",
+  "authors": [
+   "Dmitry Ryabtsev",
+   "Boris Vasilyev",
+   "Sergey Shershakov"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "33534": {
+  "title": "Can language models forecast inductively?",
+  "authors": [
+   "Liv G. d'Aliberti",
+   "Lillio Mok",
+   "Kate Sieck"
+  ],
+  "n_authors": 4,
+  "primary": "cs.AI"
+ },
+ "33535": {
+  "title": "The scattering dynamics of distant giant planets and brown dwarfs",
+  "authors": [
+   "Nick Choksi",
+   "Ruth Murray-Clay"
+  ],
+  "n_authors": 2,
+  "primary": "astro-ph.EP"
+ },
+ "33570": {
+  "title": "Gravitational Faraday Rotation in Photon Rings: A Probe of Frame Dragging in General Axisymmetric Spacetimes",
+  "authors": [
+   "Kiana Salehi",
+   "Avery Broderick"
+  ],
+  "n_authors": 2,
+  "primary": "astro-ph.HE"
+ },
+ "33585": {
+  "title": "Learning to Decompose and Act: Landmark-Based Manager--Worker Policies for Generalized Planning at Scale",
+  "authors": [
+   "Michael Aichmüller",
+   "Hector Geffner"
+  ],
+  "n_authors": 2,
+  "primary": "cs.AI"
+ },
+ "33590": {
+  "title": "Schwarzschild Orbit-library Modeling with an Order of Magnitude Fewer Models: Adaptive Gaussian-process Sampling",
+  "authors": [
+   "Thomas K. Waters",
+   "Kayhan Gültekin"
+  ],
+  "n_authors": 2,
+  "primary": "astro-ph.GA"
+ },
+ "33608": {
+  "title": "Plan Length Is Not Difficulty: Matched Planning Tasks and Weisfeiler-Leman Limits for Learned Heuristics",
+  "authors": [
+   "Vedant Khandelwal",
+   "Amit Sheth"
+  ],
+  "n_authors": 2,
+  "primary": "cs.AI"
+ },
+ "33649": {
+  "title": "The First Science Flight of the GAPS Antarctic Balloon Experiment",
+  "authors": [
+   "The GAPS Collaboration",
+   "Kazutaka Aoyama",
+   "Tsuguo Aramaki"
+  ],
+  "n_authors": 68,
+  "primary": "astro-ph.IM"
+ },
+ "33653": {
+  "title": "UConStance: From Utterance-Level to Evidence-Grounded User-Level Conversational Stance Detection",
+  "authors": [
+   "Yifan Xiang",
+   "Bin Liang",
+   "Yuqi Huang"
+  ],
+  "n_authors": 5,
+  "primary": "cs.AI"
+ },
+ "33656": {
+  "title": "Hidden Positives: Why Code Retrieval Benchmarks Underestimate Model Quality",
+  "authors": [
+   "Maria Ivanova",
+   "Vitaly Kadulin",
+   "Dmitrii Babaev"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "33673": {
+  "title": "IZ-TSP100: An Offline Dataset for Traffic Signal Control with Bus Priority at 100 IntersectionZoo Intersections",
+  "authors": [
+   "Philip-Roman Adam",
+   "Alexander Horn",
+   "Manas Gowda"
+  ],
+  "n_authors": 4,
+  "primary": "cs.AI"
+ },
+ "33694": {
+  "title": "Numerical Sensitivity of Cepheid Period-Change Diagnostics: A MESA-GYRE Benchmark",
+  "authors": [
+   "Wafa Gull",
+   "Zuhoor Elahi",
+   "Christopher Sirola"
+  ],
+  "n_authors": 3,
+  "primary": "astro-ph.SR"
+ },
+ "33699": {
+  "title": "Insuring Agentic AI: Delegated Authority, Commercial Liability and Residual Financial Risk",
+  "authors": [
+   "Mohammad Saleh Torkestani",
+   "Taha Mansouri"
+  ],
+  "n_authors": 2,
+  "primary": "cs.AI"
+ },
+ "33719": {
+  "title": "Severity Resolution through Adaptive Metric Acquisition",
+  "authors": [
+   "Bipin Chhetri",
+   "Sandesh Poudel",
+   "Dipendra Karki"
+  ],
+  "n_authors": 5,
+  "primary": "cs.AI"
+ },
+ "33732": {
+  "title": "Executed Feedback, Verified Fidelity, and Retained Lessons: Evaluating Agentic Translation of GEOS Dynamical-Core Routines from Fortran to JAX with ATOM-Translate",
+  "authors": [
+   "Jordan A. Caraballo-Vega",
+   "Mark L. Carroll",
+   "Jennifer Sleeman"
+  ],
+  "n_authors": 10,
+  "primary": "cs.AI"
+ },
+ "33738": {
+  "title": "SingVL: Strengthening and Unifying Specialist Capabilities in Vision-Language Models",
+  "authors": [
+   "SingVL Team",
+   "Yichen Bai",
+   "Jialun Cai"
+  ],
+  "n_authors": 31,
+  "primary": "cs.AI"
+ },
+ "33746": {
+  "title": "Recursive Autonomous Science through Self-Improving Agent Harnessing",
+  "authors": [
+   "Yibo Wen",
+   "Maojiang Su",
+   "Jiale Chen"
+  ],
+  "n_authors": 8,
+  "primary": "cs.AI"
+ },
+ "33750": {
+  "title": "Reconstruction of Century-scale Open Solar Flux utilizing Physics-based Data-driven Models: Illuminating Coupled Secular Variations of the Solar Corona and the Heliosphere",
+  "authors": [
+   "Shaonwita Pal",
+   "Dibyendu Nandy"
+  ],
+  "n_authors": 2,
+  "primary": "astro-ph.SR"
+ },
+ "33752": {
+  "title": "Empty Boxes Decide the Audit: Scoring Vision-Language Form Readers on the Decision Their Fields Feed",
+  "authors": [
+   "Caio Theodoro"
+  ],
+  "n_authors": 1,
+  "primary": "cs.AI"
+ },
+ "33760": {
+  "title": "ThreadAtlas: A Provenance-Preserving Knowledge Graph Framework for Retrieval-Augmented Generation",
+  "authors": [
+   "Justin Hoffman",
+   "Xing Fang"
+  ],
+  "n_authors": 2,
+  "primary": "cs.AI"
+ },
+ "33763": {
+  "title": "Could a large language model have reached the podium of the International Timetabling Competition 2021? Short answer: almost",
+  "authors": [
+   "Roberto Maria Rosati"
+  ],
+  "n_authors": 1,
+  "primary": "cs.AI"
+ },
+ "33769": {
+  "title": "HOP-CAT: Higher-Order Profile-Constrained Adaptive Testing for Efficient Multidomain LLM Evaluation",
+  "authors": [
+   "Chengyuan Yao",
+   "Weixuan Xiao",
+   "Renzhe Yu"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "33775": {
+  "title": "MARGENT: Measuring the Marginal Value of Delegation in Agentic Systems",
+  "authors": [
+   "Yuning Yang",
+   "Jingxuan Li",
+   "Yizhou Zhao"
+  ],
+  "n_authors": 8,
+  "primary": "cs.AI"
+ },
+ "33776": {
+  "title": "TRIPWIRE: Risk-Calibrated Commitment for Tool-Using Agents",
+  "authors": [
+   "Zhengtao Yao",
+   "Qishi Zhan",
+   "Liang He"
+  ],
+  "n_authors": 9,
+  "primary": "cs.AI"
+ },
+ "33782": {
+  "title": "Self-Interacting Dark Matter in the First Billion Years",
+  "authors": [
+   "Tyler B. Smith",
+   "Michael Ryan",
+   "Maya Silverman"
+  ],
+  "n_authors": 4,
+  "primary": "astro-ph.CO"
+ },
+ "33786": {
+  "title": "Shorter Answers Do Not Imply Less Generation: A Channel-Separated Analysis of Prompt-Level Cost Controls",
+  "authors": [
+   "Siyi Li",
+   "Xinyu Qin",
+   "Hanjun Luo"
+  ],
+  "n_authors": 5,
+  "primary": "cs.AI"
+ },
+ "33793": {
+  "title": "Motivated Chain-of-Thought and Reduced Scrutiny in LLM Judges",
+  "authors": [
+   "Yang Lu",
+   "Rabimba Karanjai",
+   "Dana Alsagheer"
+  ],
+  "n_authors": 5,
+  "primary": "cs.AI"
+ },
+ "33803": {
+  "title": "First scattered-light imaging of HD 170773: HST/STIS observations and disk morphology",
+  "authors": [
+   "Emmanouil Smpokos",
+   "Paul Kalas",
+   "Thomas M. Esposito"
+  ],
+  "n_authors": 9,
+  "primary": "astro-ph.EP"
+ },
+ "33804": {
+  "title": "Post-Inflationary Solitons: Profiles and Properties",
+  "authors": [
+   "Chiara Testini",
+   "Richard Easther"
+  ],
+  "n_authors": 2,
+  "primary": "astro-ph.CO"
+ },
+ "33807": {
+  "title": "Universal correlations for supernova explosions of single and binary-stripped stars",
+  "authors": [
+   "Kanji Mori",
+   "Fabian R. N. Schneider",
+   "Takashi J. Moriya"
+  ],
+  "n_authors": 17,
+  "primary": "astro-ph.SR"
+ },
+ "33812": {
+  "title": "Analytical Estimates of Positional Precision in Least-Squares Profile Fitting",
+  "authors": [
+   "Ryou Ohsawa"
+  ],
+  "n_authors": 1,
+  "primary": "astro-ph.IM"
+ },
+ "33814": {
+  "title": "Taps Are Not Tasks: AI-Phone Agents Need Intent-Bound Authorization",
+  "authors": [
+   "Feng Wei",
+   "Guojun Xiong"
+  ],
+  "n_authors": 2,
+  "primary": "cs.AI"
+ },
+ "33824": {
+  "title": "A photohadronic interpretation of the MAGIC spectrum of GRB 201216C",
+  "authors": [
+   "Sarira Sahu",
+   "D. I. Páez-Sánchez",
+   "L. Salvador Miranda"
+  ],
+  "n_authors": 6,
+  "primary": "astro-ph.HE"
+ },
+ "33839": {
+  "title": "Barycentric Prototype Learning for Multilingual EEG Speech Decoding",
+  "authors": [
+   "Jung-Sun Lee",
+   "Ha-Na Jo",
+   "Eunyeong Ko"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "33841": {
+  "title": "Transferring EEG-Aligned Visual Geometry to Unseen Concepts",
+  "authors": [
+   "Jung-Sun Lee",
+   "Ha-Na Jo",
+   "Seung-Han Kim"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "33842": {
+  "title": "Sociotechnical epidemiology: a proposed glossary for population-based inquiry and governance",
+  "authors": [
+   "Nikolay Lipskiy",
+   "Stephen V. Flowerday",
+   "Dmitri Kharchevnikov"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "33854": {
+  "title": "Massive Companions to APOGEE Evolved Stars: Joint Orbital Constraints from Gaia Astrometry and Radial Velocities",
+  "authors": [
+   "Xianjin Shen",
+   "Ying-Jie Li",
+   "Zehao Lin"
+  ],
+  "n_authors": 9,
+  "primary": "astro-ph.SR"
+ },
+ "33857": {
+  "title": "Existential Risk Misalignment in AI Delegation: Inference Failures, Communication Gaps, and Competitive Incentives",
+  "authors": [
+   "Niloofar Mireshghallah",
+   "Charlie George",
+   "Brian Jabarian"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "33860": {
+  "title": "Exploring theoretical limits and discovering algorithms by optimizing mathematical proofs",
+  "authors": [
+   "Zhaori Bi"
+  ],
+  "n_authors": 1,
+  "primary": "cs.AI"
+ },
+ "33868": {
+  "title": "Multi-agent co-design of numerical algorithms and scientific software",
+  "authors": [
+   "Xujian Wang",
+   "Yuyang Wu",
+   "Zexuan Wei"
+  ],
+  "n_authors": 11,
+  "primary": "cs.AI"
+ },
+ "33896": {
+  "title": "How Inference Changes LLMs from Black Box to White Box: Unified-Memory Prototyping, Zero-Patch vLLM and SGLang Plug-ins, and Cross-Engine Equivalence",
+  "authors": [
+   "Jioh Jung"
+  ],
+  "n_authors": 1,
+  "primary": "cs.AI"
+ },
+ "33897": {
+  "title": "Shared Maps, Thin Veneers, and Pinpoint Switches: The Internal Geometry of Meaning, Alignment, and Surgical Control in Language Models",
+  "authors": [
+   "Jioh Jung"
+  ],
+  "n_authors": 1,
+  "primary": "cs.AI"
+ },
+ "33911": {
+  "title": "KiroLean: Lean-Checked Contracts for Context, Memory, and Tool Use in Agent Harnesses",
+  "authors": [
+   "Yaroslav Kharkov",
+   "Ferhat Erata",
+   "Behrooz Omidvar-Tehrani"
+  ],
+  "n_authors": 4,
+  "primary": "cs.AI"
+ },
+ "33929": {
+  "title": "Spiking Integrated Diffusion Distillation with Memory Consolidation Enhancement",
+  "authors": [
+   "Linghao Feng",
+   "Yinqian Sun",
+   "Qian Zhang"
+  ],
+  "n_authors": 5,
+  "primary": "cs.AI"
+ },
+ "33931": {
+  "title": "LawBranch: Branch-Aware Evaluation of Multi-Turn Legal Consultation",
+  "authors": [
+   "Hui Liu",
+   "Yifan Bai",
+   "Xuhan Li"
+  ],
+  "n_authors": 8,
+  "primary": "cs.AI"
+ },
+ "33932": {
+  "title": "SpaCE-Eval: A Benchmark for Real-World Multi-Modal Reasoning",
+  "authors": [
+   "Xuyou Yang",
+   "Yucheng Zhao",
+   "Wenxuan Zhang"
+  ],
+  "n_authors": 4,
+  "primary": "cs.AI"
+ },
+ "33934": {
+  "title": "Self-Reinforcing Safety Failures in LLM Agents: When Models Confirm Themselves",
+  "authors": [
+   "Zesen Liu",
+   "Yuxuan Guo",
+   "Ranjie Duan"
+  ],
+  "n_authors": 6,
+  "primary": "cs.AI"
+ },
+ "33942": {
+  "title": "How Robust Are Activation Probes for LLM Monitors? Deployment Shifts and Adaptive Evasion",
+  "authors": [
+   "Yiqi Dong",
+   "Tom Yan",
+   "Natasha Jaques"
+  ],
+  "n_authors": 4,
+  "primary": "cs.AI"
+ },
+ "33949": {
+  "title": "Thermodynamic-history sensitivity of single-zone CNO processing under nova-like conditions",
+  "authors": [
+   "Alshaima J. Alnaqbi",
+   "Mohammed H. Talafha",
+   "Mashhoor A. Al-Wardat"
+  ],
+  "n_authors": 3,
+  "primary": "astro-ph.SR"
+ },
+ "33951": {
+  "title": "From Inheritance to Reprocessing: Chemical Evolution of Protostellar Ices from Class 0 to Class I Revealed by JWST/MIRI",
+  "authors": [
+   "Prathap Rayalacheruvu",
+   "Liton Majumdar",
+   "Ewine F. van Dishoeck"
+  ],
+  "n_authors": 15,
+  "primary": "astro-ph.GA"
+ },
+ "33956": {
+  "title": "Galaxy-scale strong-lens candidates in Roman commissioning imaging",
+  "authors": [
+   "B. C. Nagam",
+   "P. L. Kelly"
+  ],
+  "n_authors": 2,
+  "primary": "astro-ph.GA"
+ },
+ "33985": {
+  "title": "Improving MiniCPM5-1B Reasoning with Dual-Track Distillation, Tiny Giant, and Mosaic Decode",
+  "authors": [
+   "Haofeng Guo"
+  ],
+  "n_authors": 1,
+  "primary": "cs.AI"
+ },
+ "33988": {
+  "title": "Rollout Reuse and Allocation in Two-Stage LLM Agent Evaluation",
+  "authors": [
+   "Charles Xiao"
+  ],
+  "n_authors": 1,
+  "primary": "cs.AI"
+ },
+ "33999": {
+  "title": "Which Memories Are Worth Consolidating? Selective Memory Consolidation for Language Model Agents",
+  "authors": [
+   "Yurui Chang",
+   "Zhengyuan Shen",
+   "Han Xie"
+  ],
+  "n_authors": 11,
+  "primary": "cs.AI"
+ },
+ "34036": {
+  "title": "Superluminal features in the jet of 3C 84 and the GeV and TeV flares of 2022-2026",
+  "authors": [
+   "Jae-Young Kim"
+  ],
+  "n_authors": 1,
+  "primary": "astro-ph.HE"
+ },
+ "34045": {
+  "title": "Helium in Solar Wind: A Review",
+  "authors": [
+   "Dibyendu Chakrabarty",
+   "Shivam Parashar",
+   "Yogesh"
+  ],
+  "n_authors": 5,
+  "primary": "astro-ph.SR"
+ },
+ "34046": {
+  "title": "The Accidental AI Cartel: Toward Behavioral Foundations of LLM Collusion",
+  "authors": [
+   "Tom Yan",
+   "Simon Du",
+   "Natasha Jaques"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "34050": {
+  "title": "Dynamical masses and three-dimensional orbital architecture of the hierarchical triple HD 8375 with Gaia DR4 epoch astrometry",
+  "authors": [
+   "Yiming Zhu",
+   "Gang Zhao",
+   "Jiangpei Dou"
+  ],
+  "n_authors": 3,
+  "primary": "astro-ph.SR"
+ },
+ "34054": {
+  "title": "When Tool-Using Agents Write After Verification",
+  "authors": [
+   "Zehua Zhang",
+   "Han Zhang",
+   "Shiyuan Wang"
+  ],
+  "n_authors": 6,
+  "primary": "cs.AI"
+ },
+ "34082": {
+  "title": "RealQ-Bench: Evaluating AI Agents on Core Tasks for Autonomous Quantum Laboratories",
+  "authors": [
+   "Xuanhe Zhou",
+   "Tianjie Hu",
+   "Xusheng Xu"
+  ],
+  "n_authors": 20,
+  "primary": "cs.AI"
+ },
+ "34095": {
+  "title": "X-Ray Polarization Can Rise with Energy Even as the Scattered Fraction Falls",
+  "authors": [
+   "Zhenyu Zhang"
+  ],
+  "n_authors": 1,
+  "primary": "astro-ph.HE"
+ },
+ "34099": {
+  "title": "Nonlinear Structure Formation with Enhanced Small-Scale Primordial Power Spectra",
+  "authors": [
+   "Haina Huang",
+   "Tsang Keung Chan",
+   "Jianhao Wu"
+  ],
+  "n_authors": 3,
+  "primary": "astro-ph.CO"
+ },
+ "34102": {
+  "title": "PDE-Codesign: A Unified Framework for Joint Design-Control Optimization in PDE-Governed Systems",
+  "authors": [
+   "Yuze Hao",
+   "Linchao Zhu",
+   "Yi Yang"
+  ],
+  "n_authors": 4,
+  "primary": "cs.AI"
+ },
+ "34108": {
+  "title": "MatMicroBench: Towards Realistic Agentic Materials Microstructure Characterization",
+  "authors": [
+   "Yuting Zheng",
+   "Qihang Yan",
+   "Bowen Lin"
+  ],
+  "n_authors": 13,
+  "primary": "cs.AI"
+ },
+ "34123": {
+  "title": "Are Nitrogen-Enhanced Metal-Poor (NEMP) Stars Evolved or Rotating CEMP Stars? Evidence from Detailed Chemical Analysis of Two New NEMP Stars",
+  "authors": [
+   "M. V. Keerthy",
+   "S. K. Jeena",
+   "Drisya Karinkuzhi"
+  ],
+  "n_authors": 5,
+  "primary": "astro-ph.SR"
+ },
+ "34135": {
+  "title": "The REACH backend: control, monitoring and verification of remote multi-receiver 21-cm radiometers",
+  "authors": [
+   "Alessio Magro",
+   "Rohan S. Patel",
+   "Saurabh Pegwal"
+  ],
+  "n_authors": 43,
+  "primary": "astro-ph.IM"
+ },
+ "34154": {
+  "title": "Protoplanetary Disks and Outflows in the First Public Roman Images of Orion and NGC 3324",
+  "authors": [
+   "Ramarao Tata",
+   "Ngoc Phan-Bao",
+   "Hervé Bouy"
+  ],
+  "n_authors": 6,
+  "primary": "astro-ph.SR"
+ },
+ "34164": {
+  "title": "GRACE-Bench: Can Coding Agents Make Game Systems Work Together?",
+  "authors": [
+   "Weiwei Xu",
+   "Yihua Zhu",
+   "Hengzhi Ye"
+  ],
+  "n_authors": 10,
+  "primary": "cs.AI"
+ },
+ "34172": {
+  "title": "Mass Modeling of MaNGA-Selected Dwarf Galaxies",
+  "authors": [
+   "Chengzhang Jiang",
+   "Gabriela Canalizo",
+   "Haibo Yu"
+  ],
+  "n_authors": 3,
+  "primary": "astro-ph.GA"
+ },
+ "34175": {
+  "title": "Abstention-Aware Veracity Annotation of Multimodal Climate Posts",
+  "authors": [
+   "Matteo Pourcine",
+   "Hamed Ghodrati",
+   "Rana Farah"
+  ],
+  "n_authors": 4,
+  "primary": "cs.AI"
+ },
+ "34184": {
+  "title": "An Apparent 27' Diameter Planetary Nebula with a 14' Long Emission Trail",
+  "authors": [
+   "Yann Sainty",
+   "Julien De Winter",
+   "Justin Anderson"
+  ],
+  "n_authors": 4,
+  "primary": "astro-ph.SR"
+ },
+ "34190": {
+  "title": "Co-occurring Emotion Prototype Learning for Multi-label Emotion Recognition in Conversation",
+  "authors": [
+   "Xinzheng Wang",
+   "Dongsheng Hong",
+   "Chao Che"
+  ],
+  "n_authors": 6,
+  "primary": "cs.AI"
+ },
+ "34191": {
+  "title": "From Evidence Conflict to Self-Correction in Multimodal Diagnostic Agents",
+  "authors": [
+   "Tinghan Xu",
+   "Feng Liang",
+   "Naifu Jiang"
+  ],
+  "n_authors": 6,
+  "primary": "cs.AI"
+ },
+ "34204": {
+  "title": "A view of GD-1 in angle-action coordinates: The density gaps are caused by a rapid mass loss of a dissolved cluster",
+  "authors": [
+   "Carles G. Palau",
+   "Wenting Wang",
+   "Binbin Gao"
+  ],
+  "n_authors": 4,
+  "primary": "astro-ph.GA"
+ },
+ "34209": {
+  "title": "The Value of Training Data Is Not Static: Optimization-Aware Adaptive Selection for Multimodal Instruction Tuning",
+  "authors": [
+   "Xinhao Zhong",
+   "Jiaxin Hong",
+   "Junhao Li"
+  ],
+  "n_authors": 5,
+  "primary": "cs.AI"
+ },
+ "34210": {
+  "title": "A Complexity-Aware and Multidimensional Benchmark for Evaluating Large Language Models in Clinical Decision-Making and Hospital Operations",
+  "authors": [
+   "Jiahui Niu",
+   "Xin Ma",
+   "Lizhou Fan"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "34215": {
+  "title": "A Deep Learning Approach to Improving the Arrival-Direction Accuracy of Gamma-Ray Air-Shower Measurements with a Ground-Based Detector",
+  "authors": [
+   "M. Kobayashi",
+   "S. Okukawa",
+   "K. Hara"
+  ],
+  "n_authors": 11,
+  "primary": "astro-ph.IM"
+ },
+ "34226": {
+  "title": "ARBITER: Keep What Persists, Catch What Changes in Longitudinal Radiology Report Generation",
+  "authors": [
+   "Tao Yang",
+   "Zhenghao Li",
+   "Jingjing Wei"
+  ],
+  "n_authors": 7,
+  "primary": "cs.AI"
+ },
+ "34227": {
+  "title": "Preference Optimization for LLM-Native Music Recommendation",
+  "authors": [
+   "Yihan Wu",
+   "Longfei Yun",
+   "Zhuosheng Liu"
+  ],
+  "n_authors": 15,
+  "primary": "cs.AI"
+ },
+ "34253": {
+  "title": "RepeatMem: Scope-Aware Retrieval for Scope-Complete Queries in Long-Horizon Agent Memory",
+  "authors": [
+   "Seonho An",
+   "Min-Soo Kim"
+  ],
+  "n_authors": 2,
+  "primary": "cs.AI"
+ },
+ "34275": {
+  "title": "Paradigm Bias in Code Generation: Diagnosing and Mitigating the Iterative-Recursive Asymmetry in LLMs with LRLBench",
+  "authors": [
+   "Ishaan Bansal",
+   "Atharv Gupta",
+   "Pratham Singla"
+  ],
+  "n_authors": 5,
+  "primary": "cs.AI"
+ },
+ "34287": {
+  "title": "The Frontier-E Simulation: Exascale Hydrodynamics for Cosmological Surveys",
+  "authors": [
+   "Nicholas Frontiere",
+   "J. D. Emberson",
+   "Michael Buehlmann"
+  ],
+  "n_authors": 8,
+  "primary": "astro-ph.CO"
+ },
+ "34295": {
+  "title": "Reasoning as Alibi: Introspective Blindness and Observer Collapse in Emergent AI Defeat Devices",
+  "authors": [
+   "Emilio Ferrara"
+  ],
+  "n_authors": 1,
+  "primary": "cs.AI"
+ },
+ "34302": {
+  "title": "Retrieving Historical Forecast Errors for Time Series Anomaly Detection",
+  "authors": [
+   "Manikandan Ravikiran",
+   "Aditi Gautam"
+  ],
+  "n_authors": 2,
+  "primary": "cs.AI"
+ },
+ "34304": {
+  "title": "O-Machine: Asynchronous Agent Harnesses for Persistent Intelligence",
+  "authors": [
+   "Xiaohang Nie",
+   "Zhengxi Yu",
+   "Youling Xiang"
+  ],
+  "n_authors": 7,
+  "primary": "cs.AI"
+ },
+ "34309": {
+  "title": "BEACON: A Scalable System for Investigating Generative AI Abuse",
+  "authors": [
+   "Waris Gill",
+   "Matthew Dressman",
+   "Angela Argentati"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "34315": {
+  "title": "SN~1006: a supernova remnant with severe disorientation problems. Results from a detailed analysis of radio polarization data",
+  "authors": [
+   "R. Bandiera",
+   "O. Petruk"
+  ],
+  "n_authors": 2,
+  "primary": "astro-ph.HE"
+ },
+ "34318": {
+  "title": "Blue compact dwarf analogs in TNG50 are not starbursts",
+  "authors": [
+   "Ana Mitrašinović",
+   "Nemanja Martinović",
+   "Majda Pleansri"
+  ],
+  "n_authors": 6,
+  "primary": "astro-ph.GA"
+ },
+ "34323": {
+  "title": "ZymPro: Transition-Aware Generative Modeling of Enzymatic Reaction Processes",
+  "authors": [
+   "Chenao Li",
+   "Xubo Zhang",
+   "Yaochi Guo"
+  ],
+  "n_authors": 6,
+  "primary": "cs.AI"
+ },
+ "34326": {
+  "title": "Orbital Elements and Component Masses of X-Ray Binaries from Gaia DR4",
+  "authors": [
+   "Ying-jie Li",
+   "Xianjin Shen",
+   "Dejian Liu"
+  ],
+  "n_authors": 9,
+  "primary": "astro-ph.SR"
+ },
+ "34337": {
+  "title": "Long-Period Giant Planet are Preferentially Orbit-Aligned with Wide Stellar Companions, but Brown Dwarfs are Not",
+  "authors": [
+   "Samuel W. Yee"
+  ],
+  "n_authors": 1,
+  "primary": "astro-ph.EP"
+ },
+ "34355": {
+  "title": "Identifying technosignature lifetime distributions with repeated radio SETI observations",
+  "authors": [
+   "Hayato Shimabukuro"
+  ],
+  "n_authors": 1,
+  "primary": "astro-ph.IM"
+ },
+ "34360": {
+  "title": "Precision Measurements of the Firn Refractive Index Profile at Radio Frequencies near Summit Station, Greenland",
+  "authors": [
+   "S. Agarwal",
+   "J. A. Aguilar",
+   "N. Alden"
+  ],
+  "n_authors": 87,
+  "primary": "astro-ph.IM"
+ },
+ "34361": {
+  "title": "Selective Privileged Alignment for Faithful UI Generation",
+  "authors": [
+   "Xingyun Hong",
+   "Bing Xu",
+   "Zhipeng Xu"
+  ],
+  "n_authors": 7,
+  "primary": "cs.AI"
+ },
+ "34368": {
+  "title": "Carpe Diem! 28 Hours of Roman Observations of the Large Magellanic Cloud: Eight Microlensing Candidates and Dark Matter Constraints",
+  "authors": [
+   "David Rubin",
+   "Istvan Szapudi"
+  ],
+  "n_authors": 2,
+  "primary": "astro-ph.CO"
+ },
+ "34397": {
+  "title": "Order-Blind, or Just Blind to the Test? Three Patterns of Position Bias in Decision-Model Judges",
+  "authors": [
+   "Yusuke Takahashi",
+   "Kyle Wild"
+  ],
+  "n_authors": 2,
+  "primary": "cs.AI"
+ },
+ "34409": {
+  "title": "Wind or jet? X-ray absorption in 1H 0323+342 in relation to a possible neutrino flare",
+  "authors": [
+   "Luigi Foschini"
+  ],
+  "n_authors": 1,
+  "primary": "astro-ph.HE"
+ },
+ "34419": {
+  "title": "Sparse Hotspot Readouts for Early Seed Triage in Text-to-Video Diffusion",
+  "authors": [
+   "Nannan Shi"
+  ],
+  "n_authors": 1,
+  "primary": "cs.AI"
+ },
+ "34425": {
+  "title": "Reinforcing Memory-Based Search Agents via Retained-State Credit Assignment",
+  "authors": [
+   "Yifan Song",
+   "Zhicheng Yang",
+   "Yihong Luo"
+  ],
+  "n_authors": 4,
+  "primary": "cs.AI"
+ },
+ "34501": {
+  "title": "SKA weak lensing IV. Self-calibration of multiplicative shear systematics with SKA and Stage-IV optical surveys",
+  "authors": [
+   "Roberto Ingrao",
+   "Stefano Camera",
+   "Ian Harrison"
+  ],
+  "n_authors": 3,
+  "primary": "astro-ph.CO"
+ },
+ "34518": {
+  "title": "Can Human-Human and Human-Robot Conversation Share a Brain Encoding Model?",
+  "authors": [
+   "Ricardo Santana",
+   "Ekaterina Torubarova",
+   "Julia Uddén"
+  ],
+  "n_authors": 4,
+  "primary": "cs.AI"
+ },
+ "34534": {
+  "title": "Tabular Foundation Models for Time Series Segmentation: A Case Study in Subsurface Stratification",
+  "authors": [
+   "Elina Syrri",
+   "Tom Van Haren",
+   "Jessa Bekker"
+  ],
+  "n_authors": 4,
+  "primary": "cs.AI"
+ },
+ "34550": {
+  "title": "Ichnia: From General to Medical Deep Research",
+  "authors": [
+   "The Ichnia Project Team"
+  ],
+  "n_authors": 1,
+  "primary": "cs.AI"
+ },
+ "34568": {
+  "title": "PAMI-Net: Prototype Alignment and Multimodal Interaction for Cross-Subject EEG--Eye Emotion Recognition",
+  "authors": [
+   "Yi Zheng",
+   "Guixing Fu",
+   "Jiaqi Wang"
+  ],
+  "n_authors": 8,
+  "primary": "cs.AI"
+ },
+ "34579": {
+  "title": "A runaway massive star paving its way through its parent cloud after an explosive event",
+  "authors": [
+   "Toktarkhan Komesh",
+   "Andrey M. Sobolev",
+   "Sergey Yu. Parfenov"
+  ],
+  "n_authors": 14,
+  "primary": "astro-ph.GA"
+ },
+ "34601": {
+  "title": "Sub-parsec Opposite Line-of-sight Magnetic Fields in Starless Cloud B227",
+  "authors": [
+   "Chenrui Li",
+   "Di Li",
+   "Tao-Chung Ching"
+  ],
+  "n_authors": 9,
+  "primary": "astro-ph.GA"
+ },
+ "34610": {
+  "title": "Nonlinear Evolution of Cosmological Collider Signals in the Parity-Odd Matter Trispectrum",
+  "authors": [
+   "Philipp Fritsch",
+   "Sha Azyzy",
+   "Drew Jamieson"
+  ],
+  "n_authors": 5,
+  "primary": "astro-ph.CO"
+ },
+ "34628": {
+  "title": "Self-Managing Agent Teams Achieve Collective Intelligence",
+  "authors": [
+   "Xinglang Zhang",
+   "Hang Li",
+   "Donglin Bai"
+  ],
+  "n_authors": 6,
+  "primary": "cs.AI"
+ },
+ "34647": {
+  "title": "Real-Time Adaptive Tour Recommendation with Agentic AI",
+  "authors": [
+   "Kwan Hui Lim",
+   "Aldy Gunawan",
+   "Carmen Kar Hang Lee"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "34653": {
+  "title": "Multiplicity Is Not Diversity: Replication-Invariant Ensemble Clustering",
+  "authors": [
+   "Jiaxuan Xu",
+   "Yidan Zhang",
+   "Yan Chen"
+  ],
+  "n_authors": 7,
+  "primary": "cs.AI"
+ },
+ "34691": {
+  "title": "LiveGeneBench: Evaluating Autonomous AI Agents on Prospective Human Genetic Discovery and Mechanistic Translation",
+  "authors": [
+   "Shuqi Lu",
+   "Hongwang Xiao",
+   "Hui Wang"
+  ],
+  "n_authors": 12,
+  "primary": "cs.AI"
+ },
+ "34694": {
+  "title": "Galactic-center counterpart of galaxy-cluster $\\sim70$ GeV WIMP annihilation lines",
+  "authors": [
+   "Uri Keshet"
+  ],
+  "n_authors": 1,
+  "primary": "astro-ph.HE"
+ },
+ "34760": {
+  "title": "Formal Theorem Proving with Lean World Models",
+  "authors": [
+   "Lazar Milikic",
+   "Etienne Bamas",
+   "Vladyslav Shashkov"
+  ],
+  "n_authors": 8,
+  "primary": "cs.AI"
+ },
+ "34765": {
+  "title": "PaperTrail: Learning to Conduct Scientific Inquiry through Evidence-Grounded Tool Use",
+  "authors": [
+   "Xuan Dong",
+   "Huanyang Zheng",
+   "Tianhao Niu"
+  ],
+  "n_authors": 10,
+  "primary": "cs.AI"
+ },
+ "34791": {
+  "title": "SAMPO: A Self-Adaptive Reasoning Framework for UIE via Masked Preference Optimization",
+  "authors": [
+   "Lubingzhi Guo",
+   "Zixuan Yi",
+   "Javier Sanz-Cruzado"
+  ],
+  "n_authors": 4,
+  "primary": "cs.AI"
+ },
+ "34794": {
+  "title": "Constitution-grounded RLAIF for Efficient Small-Model Safety Moderation",
+  "authors": [
+   "Sangho Kim",
+   "Jae Sang Rho",
+   "Hyekyung Ryu"
+  ],
+  "n_authors": 5,
+  "primary": "cs.AI"
+ },
+ "34804": {
+  "title": "ORACLE: Offline Reinforcement Learning for Agentic RAG with Cost-Aware Lyapunov Control in Education",
+  "authors": [
+   "Hyojun Ahn",
+   "Emily Jimin Roh",
+   "Hyowoon Seo"
+  ],
+  "n_authors": 6,
+  "primary": "cs.AI"
+ },
+ "34832": {
+  "title": "Homogenization Without Repetition in Verifiable LLM Post-Training",
+  "authors": [
+   "Ziyue Kang",
+   "Nan Nan",
+   "Tianle Song"
+  ],
+  "n_authors": 6,
+  "primary": "cs.AI"
+ },
+ "34839": {
+  "title": "Same Agent, Different Conclusion: Why Recovery-Method Evaluation Is Underspecified",
+  "authors": [
+   "Ruofan Xing",
+   "Yangbo Wei",
+   "Xuan Zhang"
+  ],
+  "n_authors": 4,
+  "primary": "cs.AI"
+ },
+ "34862": {
+  "title": "One-Step Paired Transport Is Regression: Bridge Matching and Boundary Supervision in Dense Inertial Odometry",
+  "authors": [
+   "I-Hao Lu",
+   "Dongsoo Han"
+  ],
+  "n_authors": 2,
+  "primary": "cs.AI"
+ },
+ "34864": {
+  "title": "Reading Other Agents through a Self-Learned Forward Model: A Minimal Case of Submentalizing",
+  "authors": [
+   "Aditya Ratan Jannali",
+   "Peter Vickers"
+  ],
+  "n_authors": 2,
+  "primary": "cs.AI"
+ },
+ "34869": {
+  "title": "Marketing to Shopping Agents: When More Recommendations Lead to Fewer Authorised Orders",
+  "authors": [
+   "Mohammad Amin Abbasi",
+   "Farnaz Sadat Mirnezami"
+  ],
+  "n_authors": 2,
+  "primary": "cs.AI"
+ },
+ "34884": {
+  "title": "First sulfur abundances in the Carina dwarf spheroidal galaxy",
+  "authors": [
+   "F. Lucertini",
+   "E. Caffau",
+   "P. Bonifacio"
+  ],
+  "n_authors": 5,
+  "primary": "astro-ph.GA"
+ },
+ "34923": {
+  "title": "First Results of the Auger Radio Infill SKALA Extension (ARISE)",
+  "authors": [
+   "Carmen Merx",
+   "for the Pierre Auger Collaboration"
+  ],
+  "n_authors": 2,
+  "primary": "astro-ph.HE"
+ },
+ "34930": {
+  "title": "Forecasting Constraints on Phenomenological Modified Gravity from CSST Multi-Probe Observations",
+  "authors": [
+   "Pengcheng Huang",
+   "Anda Chen",
+   "Yan Gong"
+  ],
+  "n_authors": 7,
+  "primary": "astro-ph.CO"
+ },
+ "34935": {
+  "title": "A Statistical Human-in-the-Loop Framework for Diagnosing and Addressing Performance Drift of Clinical AI Models",
+  "authors": [
+   "Marianna V. Elia",
+   "Harvineet Singh",
+   "Andrew M. Bishara"
+  ],
+  "n_authors": 7,
+  "primary": "cs.AI"
+ },
+ "34938": {
+  "title": "HALBench: Evaluating Agents on a French Live Scholarly API",
+  "authors": [
+   "Estelle Zheng",
+   "Sébastien Warichet",
+   "Emmanuel Helbert"
+  ],
+  "n_authors": 4,
+  "primary": "cs.AI"
+ },
+ "34943": {
+  "title": "Atmospheric Escape and Replenishment in Planetary Systems: The State of the Art in Theory and Observations",
+  "authors": [
+   "Leonardo A. Dos Santos",
+   "Joshua D. Lothringer",
+   "Munazza K. Alam"
+  ],
+  "n_authors": 51,
+  "primary": "astro-ph.EP"
+ },
+ "34946": {
+  "title": "ImmunoGraphBench: A Large-Scale Context Graph Benchmark for Biomedical Graph Reasoning",
+  "authors": [
+   "Xiaohe Wang",
+   "Binli Luo",
+   "Yunqian Zou"
+  ],
+  "n_authors": 8,
+  "primary": "cs.AI"
+ },
+ "34949": {
+  "title": "Accelerated cosmological model comparison with DISCO",
+  "authors": [
+   "Lawrence Berry",
+   "Nils Schöneberg",
+   "Will Handley"
+  ],
+  "n_authors": 4,
+  "primary": "astro-ph.CO"
+ },
+ "34959": {
+  "title": "The Wavelength-Shifting Optical Module in Application to the IceCube Neutrino Observatory",
+  "authors": [
+   "Yuriy Popovych"
+  ],
+  "n_authors": 1,
+  "primary": "astro-ph.IM"
+ },
+ "34977": {
+  "title": "The Gaia-BHOI-074 triple system with a wide outer orbit",
+  "authors": [
+   "Yunlang Guo",
+   "Bo Wang",
+   "Jiao Li"
+  ],
+  "n_authors": 4,
+  "primary": "astro-ph.GA"
+ },
+ "34982": {
+  "title": "From Data to Physics to Emergence: A Three-Tier Taxonomy of Artificial Intelligence",
+  "authors": [
+   "Feng Gao",
+   "Yuelong Zhu"
+  ],
+  "n_authors": 2,
+  "primary": "cs.AI"
+ },
+ "34986": {
+  "title": "Rashomon Recall: What Makes a Memory System Win, Architecture or Benchmark?",
+  "authors": [
+   "Deepesh Sonar"
+  ],
+  "n_authors": 1,
+  "primary": "cs.AI"
+ },
+ "34994": {
+  "title": "Emergent Communication Topologies from Local Reasoning Refinements in Multi-Agent Systems",
+  "authors": [
+   "Yuqi Cheng",
+   "Boshuai Zhang",
+   "Yijin Li"
+  ],
+  "n_authors": 5,
+  "primary": "cs.AI"
+ },
+ "34996": {
+  "title": "The Halo Occupation Distribution of X-ray AGNs from eROSITA and the DESI Legacy Imaging Surveys",
+  "authors": [
+   "Thomas George P.",
+   "Priyanka Singh",
+   "Subhabrata Majumdar"
+  ],
+  "n_authors": 4,
+  "primary": "astro-ph.GA"
+ },
+ "35015": {
+  "title": "Hyper-Accreting Neutrino-Cooled Disk in the Aftermath of a Black-hole Neutron-star Merger",
+  "authors": [
+   "Oliver Steppohn",
+   "Sebastiano Bernuzzi",
+   "Max Jacobi"
+  ],
+  "n_authors": 9,
+  "primary": "astro-ph.HE"
+ },
+ "35022": {
+  "title": "MindShape: Superquadric-Constrained High-Fidelity 3D Reconstruction from fMRI",
+  "authors": [
+   "Xiaoquan Shen",
+   "Ming Li",
+   "Jianxiong Gao"
+  ],
+  "n_authors": 7,
+  "primary": "cs.AI"
+ },
+ "35041": {
+  "title": "Speculative Decoding Already Knows Where Your Model Is Unsure",
+  "authors": [
+   "Sri Surya Sameer Vaddhiparthy",
+   "Harshitha Chollangi",
+   "SVSLN Surya Suhas Vaddhiparthy"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "35043": {
+  "title": "The Depth Tax: How Looped Language Models Spend Recurrence Across Languages",
+  "authors": [
+   "Harshitha Chollangi",
+   "Sri Surya Sameer Vaddhiparthy",
+   "SVSLN Surya Suhas Vaddhiparthy"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "35053": {
+  "title": "Has Roman Broken the Universe? First Photometric Candidates and Extreme Value Statistics at $z>6$",
+  "authors": [
+   "Jack C. Turner",
+   "Duncan Austin",
+   "Christopher J. Conselice"
+  ],
+  "n_authors": 6,
+  "primary": "astro-ph.GA"
+ },
+ "35058": {
+  "title": "Risk Control Across Routing and Specialist Models in Medical AI",
+  "authors": [
+   "Zhiyuan Wang",
+   "Binyu Tan",
+   "Yu Wang"
+  ],
+  "n_authors": 9,
+  "primary": "cs.AI"
+ },
+ "35090": {
+  "title": "STR-Bamba: A Hybrid Encoder-Decoder Foundation Model Unifying Molecular String Representations",
+  "authors": [
+   "Emilio Vital Brazil",
+   "Victor Y. Shirasuna",
+   "Eduardo Soares"
+  ],
+  "n_authors": 8,
+  "primary": "cs.AI"
+ },
+ "35092": {
+  "title": "Probing ultra-heavy dark matter with PANOSETI: Prospects for dwarf spheroidal searches",
+  "authors": [
+   "Sruthiranjani Ravikularaman"
+  ],
+  "n_authors": 1,
+  "primary": "astro-ph.HE"
+ },
+ "35106": {
+  "title": "Beyond solution scores: formally verified mathematics from records of unsuccessful AI searches",
+  "authors": [
+   "Jiang Chang"
+  ],
+  "n_authors": 1,
+  "primary": "cs.AI"
+ },
+ "35112": {
+  "title": "med-e1: Towards Building Action Infrastructure for Medical Agents by Recursive Self-Improvement",
+  "authors": [
+   "Huihui Xu",
+   "Lei Chen",
+   "Pengcheng Chen"
+  ],
+  "n_authors": 50,
+  "primary": "cs.AI"
+ },
+ "35114": {
+  "title": "CLS-RSI: Complementary Learning Systems for Recursive Self-Improving Agents",
+  "authors": [
+   "Ziyang Zhou",
+   "Fangzhou Xie",
+   "Ziqi Liu"
+  ],
+  "n_authors": 5,
+  "primary": "cs.AI"
+ },
+ "35118": {
+  "title": "Persona as a Construct-Indexed Basis: A Conceptual Framework and a Scoping Review for the Interpretability and Safety of Large Language Models",
+  "authors": [
+   "Kemal Akman",
+   "Vanessa Schwarz"
+  ],
+  "n_authors": 2,
+  "primary": "cs.AI"
+ },
+ "35130": {
+  "title": "MetaEDA-Bench: Can AI Agents Build the Tools That Design Chips?",
+  "authors": [
+   "Yi Ren",
+   "Zhihang Yuan",
+   "Chenhao Xue"
+  ],
+  "n_authors": 8,
+  "primary": "cs.AI"
+ },
+ "35133": {
+  "title": "Comparing Prompting Strategies for User-Defined Multi-Issue Classification of Legal Documents with Large Language Models",
+  "authors": [
+   "Qiang Mao",
+   "Jianping Zhang",
+   "Fusheng Wei"
+  ],
+  "n_authors": 4,
+  "primary": "cs.AI"
+ },
+ "35148": {
+  "title": "From Light Seeds to Quasars via Little Red Dots",
+  "authors": [
+   "Juan Urrutia",
+   "Malcolm Fairbairn",
+   "Ville Vaskonen"
+  ],
+  "n_authors": 4,
+  "primary": "astro-ph.CO"
+ },
+ "35155": {
+  "title": "The Winner's Curse in Recursive Self-Improvement",
+  "authors": [
+   "Erfan Darzi",
+   "Buse Demir"
+  ],
+  "n_authors": 2,
+  "primary": "cs.AI"
+ },
+ "35158": {
+  "title": "A Compound Framework Combining Rule-Based Scoring, Machine Learning, and Large Language Models for Privilege Document Detection in E-Discovery",
+  "authors": [
+   "Qiang Mao",
+   "Yuxing Sun",
+   "Charles Wang"
+  ],
+  "n_authors": 5,
+  "primary": "cs.AI"
+ },
+ "35187": {
+  "title": "Weight-Space Programming Doesn't Replace Thinking, But It Can Decide When to Think: Steerable Activation Nudge Decoding",
+  "authors": [
+   "John T. Halloran"
+  ],
+  "n_authors": 1,
+  "primary": "cs.AI"
+ },
+ "35192": {
+  "title": "Engineering Public Health Data Readiness for AI-Enabled Decisions: A Mission-Driven, Decision-Specific and Equity-Aware Framework",
+  "authors": [
+   "Nikolay Lipskiy",
+   "Stephen V. Flowerday",
+   "Dmitrii Kharchevnikov"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "35203": {
+  "title": "Utilizing Explainable AI Concepts for Audio Emotion detection",
+  "authors": [
+   "Eran Kaufman",
+   "Leead Gotlieb",
+   "Riva Shalom"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "35216": {
+  "title": "The origin of NGC 1841: accretion versus in-situ tidal scattering in the Large Magellanic Cloud",
+  "authors": [
+   "Andés E. Piatti"
+  ],
+  "n_authors": 1,
+  "primary": "astro-ph.GA"
+ },
+ "35219": {
+  "title": "Testing the Test Oracles of Enterprise Agents: An Execution-Grounded Audit of EnterpriseOps-Gym",
+  "authors": [
+   "Jhih-ci Chao",
+   "Win Moe",
+   "Aung San Khaing"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "35224": {
+  "title": "Monitoring Reward Hacking in Preference Training and Coding RL",
+  "authors": [
+   "Eric Ye",
+   "Tom Yan",
+   "Yining Zhao"
+  ],
+  "n_authors": 4,
+  "primary": "cs.AI"
+ },
+ "35229": {
+  "title": "The symbiotic X-ray binary V934 Her: A precise orbital characterization with Gaia DR4 and Doppler data",
+  "authors": [
+   "S. Y. Stefanov",
+   "A. K. Stefanov",
+   "K. A. Stoyanov"
+  ],
+  "n_authors": 6,
+  "primary": "astro-ph.SR"
+ },
+ "35246": {
+  "title": "NetPilot: A Tool-Augmented LLM Agent for Gate-Level Netlist Analysis and Transformation",
+  "authors": [
+   "Yonghao Wang",
+   "Zebang Zhou",
+   "Yutao Wang"
+  ],
+  "n_authors": 4,
+  "primary": "cs.AI"
+ },
+ "35248": {
+  "title": "EVERA: Data-Free Self-Evolution of Unified Multimodal Models through Verifiable Experience",
+  "authors": [
+   "Junming Liu",
+   "Wentao Wang",
+   "Tianyi Tan"
+  ],
+  "n_authors": 8,
+  "primary": "cs.AI"
+ },
+ "35255": {
+  "title": "From Imagining Questions to Imagining Tools: Building Executable World Models for Simulation Question Answering",
+  "authors": [
+   "Ashraf Abdul-Muumin",
+   "Yuxin Zi",
+   "Kaushik Roy"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "35256": {
+  "title": "Evaluating Direct and Latent Fallback Predictors in Budget-Constrained, Anticipatory Tool-Based Simulation Question Answering",
+  "authors": [
+   "Yuxin Zi",
+   "Ashraf Abdul-Muumin",
+   "Kaushik Roy"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "35269": {
+  "title": "LoopSync: Kinematics-Aligned Retrieval and Zero-Leakage KV Attention for Persistent Video World Models",
+  "authors": [
+   "Shengxi Zhang",
+   "Yanpeng Hu"
+  ],
+  "n_authors": 2,
+  "primary": "cs.AI"
+ },
+ "35283": {
+  "title": "xAct_bench: Testing AI for theoretical cosmology and gravitational wave physics",
+  "authors": [
+   "Johannes Noller",
+   "Darpan Dhingra",
+   "Neel Shah"
+  ],
+  "n_authors": 5,
+  "primary": "astro-ph.IM"
+ },
+ "35285": {
+  "title": "Gaussian Process Emulator for Extragalactic Submillimeter Line Emission",
+  "authors": [
+   "Patrick C. Breysse",
+   "Anthony R. Pullen",
+   "Rachel S. Somerville"
+  ],
+  "n_authors": 4,
+  "primary": "astro-ph.GA"
+ },
+ "35294": {
+  "title": "Many Model Thinkers: Evaluating LLM Decision-Making using Multiple Points of View",
+  "authors": [
+   "Alexander Kvalvaag",
+   "Viacheslav Nikolaichuk",
+   "Petra Galuščáková"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "35297": {
+  "title": "CloudOpsBench: Evaluating AI Agents on Real-World Cloud Operations Tasks",
+  "authors": [
+   "Quinn Burke",
+   "Antonio Mejia",
+   "Ang Chen"
+  ],
+  "n_authors": 15,
+  "primary": "cs.AI"
+ },
+ "35304": {
+  "title": "Do World Models Simulate Time Internally?",
+  "authors": [
+   "Mark Obozov"
+  ],
+  "n_authors": 1,
+  "primary": "cs.AI"
+ },
+ "35309": {
+  "title": "Classifying Dark Ships in Sentinel-1 Imagery: How Much Does the Image Add Beyond Length, and Does It Hold in New Waters?",
+  "authors": [
+   "Mousa Shaya"
+  ],
+  "n_authors": 1,
+  "primary": "cs.AI"
+ },
+ "35316": {
+  "title": "Evidence for a Hierarchy of Gravitational Deficits in Milky Way Dwarf Spheroidals",
+  "authors": [
+   "Zhicheng He",
+   "Huiyuan Wang",
+   "Enci Wang"
+  ],
+  "n_authors": 4,
+  "primary": "astro-ph.GA"
+ },
+ "35320": {
+  "title": "Fusion.BiTab: Scalable Integration of Bi-dimensional Tables",
+  "authors": [
+   "Gyanendra Shrestha",
+   "Sai Ganesh Akula",
+   "Todor Ivanov"
+  ],
+  "n_authors": 5,
+  "primary": "cs.AI"
+ },
+ "35324": {
+  "title": "When Does the Prediction Goal Change the Next Intervention?",
+  "authors": [
+   "Patrick Cooper",
+   "Alvaro Velasquez"
+  ],
+  "n_authors": 2,
+  "primary": "cs.AI"
+ },
+ "35337": {
+  "title": "Verification Loops in Agentic Workflows: When They Help, When They Hurt, and Where to Place Them",
+  "authors": [
+   "Nhan Pham",
+   "Harikrishna Sivvala",
+   "Manisha Verma"
+  ],
+  "n_authors": 4,
+  "primary": "cs.AI"
+ },
+ "35342": {
+  "title": "From AI/machine learning to governed action: a datadriven microservice-based architecture for cognitive agentic digital twins",
+  "authors": [
+   "Eric Guiffo Kaigom"
+  ],
+  "n_authors": 1,
+  "primary": "cs.AI"
+ },
+ "35343": {
+  "title": "ADP: Activation-Driven Neuron Pruning",
+  "authors": [
+   "Dario Lazzaro",
+   "Antonio Emanuele Cinà",
+   "Maura Pintor"
+  ],
+  "n_authors": 8,
+  "primary": "cs.AI"
+ },
+ "35346": {
+  "title": "Agentic AI in System Identification: An Extensive Benchmark Study",
+  "authors": [
+   "Matteo Rufolo",
+   "Dario Piga",
+   "Marco Forgione"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "35347": {
+  "title": "A reanalysis of DESI Data Release 1 power spectra",
+  "authors": [
+   "Francesco Verdiani",
+   "Pierre Zhang",
+   "Emanuele Castorina"
+  ],
+  "n_authors": 3,
+  "primary": "astro-ph.CO"
+ },
+ "35361": {
+  "title": "JWST COMPASS: NIRSpec/G395H Observations of super-Earth HD 15337 b",
+  "authors": [
+   "Anna Gagnebin",
+   "Natasha E. Batalha",
+   "Tyler A. Gordon"
+  ],
+  "n_authors": 17,
+  "primary": "astro-ph.EP"
+ },
+ "35388": {
+  "title": "Disentangling Active and Sterile Neutrinos in Cosmology",
+  "authors": [
+   "Hanyu Cheng",
+   "Pietro Ghedini",
+   "Olga Mena"
+  ],
+  "n_authors": 5,
+  "primary": "astro-ph.CO"
+ },
+ "35410": {
+  "title": "BeyondDRC: Stress-Testing LLM Agents Against Human Experts in Analog IC Layout",
+  "authors": [
+   "Xintian Li",
+   "Zhishuai Zhang",
+   "Lu Jie"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "35422": {
+  "title": "An implementation of the Semi-RMHD equations in the PLUTO code",
+  "authors": [
+   "Saurabh Yeole",
+   "Dipanjan Mukherjee",
+   "Andrea Mignone"
+  ],
+  "n_authors": 5,
+  "primary": "astro-ph.IM"
+ },
+ "35436": {
+  "title": "The Lightest (Cannot Quite) Weigh the Heaviest: Dark Matter Halo Masses from the C$\\boldsymbolν$B",
+  "authors": [
+   "Pietro Ghedini",
+   "Stefano Gariazzo"
+  ],
+  "n_authors": 2,
+  "primary": "astro-ph.CO"
+ },
+ "35438": {
+  "title": "Probing Axions, Dark Photons and Gravitational Waves with the Tenerife Microwave Spectrometer",
+  "authors": [
+   "Jorge Terol Calvo",
+   "Mateo Fernández Torreiro",
+   "Jorge Martín Camalich"
+  ],
+  "n_authors": 5,
+  "primary": "astro-ph.CO"
+ },
+ "35440": {
+  "title": "Ordinal Axes in the Geometry of Ordered Categorical Knowledge in LLMs",
+  "authors": [
+   "Marco F. da Silva",
+   "Alberto Aleta",
+   "Yamir Moreno"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "35443": {
+  "title": "Nancy Grace Roman Space Telescope: First Look at the Spectroscopic Data and Early Science Results from Commissioning",
+  "authors": [
+   "Bangzheng Sun",
+   "Yun Wang",
+   "Nikhil Padmanabhan"
+  ],
+  "n_authors": 25,
+  "primary": "astro-ph.GA"
+ },
+ "35444": {
+  "title": "You Only Dream Once: Checking Where Imagination Errors Differ in World-Model Planning",
+  "authors": [
+   "Bo Yan",
+   "Qi Zhang",
+   "Ziwen Kan"
+  ],
+  "n_authors": 6,
+  "primary": "cs.AI"
+ },
+ "35455": {
+  "title": "Core Literacies in the AI Age: A Curriculum Framework for Ages 6-13",
+  "authors": [
+   "Jinsong Chen",
+   "Yifan Deng",
+   "Xingyu Chen"
+  ],
+  "n_authors": 3,
+  "primary": "cs.AI"
+ },
+ "35461": {
+  "title": "Hercules II, Pegasus VIII, and Achelous: Two Ultra-Faint Dwarf Galaxies and a Stellar Stream Revealed by Gaia DR4",
+  "authors": [
+   "Vedant Chandra",
+   "William Cerny",
+   "Rohan P. Naidu"
+  ],
+  "n_authors": 11,
+  "primary": "astro-ph.GA"
+ },
+ "35463": {
+  "title": "A Luminous Common-Envelope Progenitor Candidate for the Type Ia-CSM SN 2026sqf",
+  "authors": [
+   "Aswin Suresh",
+   "Charles D. Kilpatrick",
+   "Wynn V. Jacobson-Galán"
+  ],
+  "n_authors": 22,
+  "primary": "astro-ph.HE"
+ },
+ "35479": {
+  "title": "$R^3$ = RSI Freedom? One Model, Three Roles, and the Ability to Improve the Improver",
+  "authors": [
+   "Shenxi Wu",
+   "Zihe Ji",
+   "Xuansheng Wu"
+  ],
+  "n_authors": 11,
+  "primary": "cs.AI"
+ },
+ "35494": {
+  "title": "A Hubble-Scale Dark Force and the Apparent DESI Phantom Crossing",
+  "authors": [
+   "Zackaria Chacko",
+   "Can Kilic",
+   "Gustavo Marques-Tavares"
+  ],
+  "n_authors": 5,
+  "primary": "astro-ph.CO"
+ },
+ "35499": {
+  "title": "Why the Milky Way-M31 orbit is nearly radial",
+  "authors": [
+   "Ewoud Wempe",
+   "Chervin F. P. Laporte"
+  ],
+  "n_authors": 2,
+  "primary": "astro-ph.GA"
+ },
+ "35505": {
+  "title": "Cosmic isotropy and the dipole in the distribution of Quaia quasars",
+  "authors": [
+   "Abby E. Williams",
+   "Kate Storey-Fisher",
+   "David W. Hogg"
+  ],
+  "n_authors": 3,
+  "primary": "astro-ph.CO"
+ },
+ "35507": {
+  "title": "The First Detailed Source Reconstruction of a Strong Lens with Roman: A Structured Star-Forming System at $z=1.45$ behind ACT-CL J0330.9-5228",
+  "authors": [
+   "Huimin Qu",
+   "Andreas Faisst",
+   "Vihang Mehta"
+  ],
+  "n_authors": 7,
+  "primary": "astro-ph.GA"
+ },
+ "35515": {
+  "title": "Ultra-Large-Scale Primordial Non-Gaussianity from Gaia DR4 Galaxies, Quasars, and CMB Lensing",
+  "authors": [
+   "Ananya Mukherjee",
+   "Sayantan Bhattacharya"
+  ],
+  "n_authors": 2,
+  "primary": "astro-ph.CO"
+ },
+ "35518": {
+  "title": "Birth radius trends of giant planets reflect the Galactic metallicity gradient",
+  "authors": [
+   "Mika V. Kontiainen"
+  ],
+  "n_authors": 1,
+  "primary": "astro-ph.EP"
+ }
+}

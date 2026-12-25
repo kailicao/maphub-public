@@ -749,7 +749,7 @@ def run_group(run: Path) -> dict | None:
     group = dtab.read_json(run / "group.json")
     days = sorted({*group["dates"], *(p["listing"] for p in group.get("late", []))})
     what = days[0] if len(days) == 1 else f"{days[0]} to {days[-1]}"
-    for f in (run / "missed.json", run / "messages"):  # a resumed run writes them afresh
+    for f in (run / "missed.json", run / "missed-provenance.txt", run / "messages"):  # a resumed run writes them afresh
         shutil.rmtree(f, ignore_errors=True) if f.is_dir() else f.unlink(missing_ok=True)
     wrote = lambda: (any((run / "messages").glob("*.txt")) if (run / "messages").is_dir() else False) or \
         bool((run / "missed.json").exists() and dtab.read_json(run / "missed.json"))
@@ -763,7 +763,9 @@ def commit_group(run: Path) -> str:
     tables = [(run / "messages" / f).read_text(encoding="utf-8").strip()
               for f in sorted(p.name for p in (run / "messages").glob("*.txt"))] if (run / "messages").is_dir() else []
     missed = dtab.read_json(run / "missed.json") if (run / "missed.json").exists() else {}
-    message = group_message(tables, missed, via=VIA)
+    scored_by = run / "missed-provenance.txt"
+    message = group_message(tables, missed, via=VIA,
+                            provenance=scored_by.read_text(encoding="utf-8") if scored_by.exists() else "")
     path = WORK / "commit-message.txt"
     path.write_text(message, encoding="utf-8")
     with git_lock():
@@ -772,10 +774,13 @@ def commit_group(run: Path) -> str:
     return subject
 
 
-def group_message(tables: list[str], missed: dict[str, int], via: str) -> str:
+def group_message(tables: list[str], missed: dict[str, int], via: str, provenance: str = "") -> str:
     """The commit message of a run: one table keeps the scorer's message, several are folded
     (combined); missed papers add "; missed papers for <dates>" to the subject and one line of
-    counts, "Missed papers, from the weekly check against arXiv: 2026-11-30 (1), ...". A
+    counts, "Missed papers, from the weekly check against arXiv: 2026-11-30 (1), ...". A run
+    of missed papers alone has no table's message to say what scored them, so its message
+    carries their `provenance` (the code, the portfolios, the configuration with the model,
+    and the columns; with tables, theirs holds for the missed papers of the same run). A
     subject that is not one table's starts with FOLDED, so that a later fold takes it along."""
     if not missed:
         return combined(tables) if tables else ""
@@ -783,7 +788,8 @@ def group_message(tables: list[str], missed: dict[str, int], via: str) -> str:
         f"{d} ({n})" for d, n in sorted(missed.items()))
     span = f"missed papers for {date_span(list(missed))}"
     if not tables:
-        return f"{FOLDED}{date_span(list(missed))}: missed papers only (via {via})\n\n{note}\n"
+        scored_by = provenance.strip() + "\n" if provenance.strip() else ""
+        return f"{FOLDED}{date_span(list(missed))}: missed papers only (via {via})\n\n{scored_by}{note}\n"
     if len(tables) == 1:
         first, *body = tables[0].splitlines()
         head = SUBJECT.match(first)
@@ -1128,7 +1134,7 @@ def categories_begun(day: dt.date) -> bool:
 
 
 def logged_by_hand(args: list[str]) -> int:
-    """Run this command again with its output both on the terminal and in the day's log, which
+    """Run this command again with its output both on the terminal and in the month's log, which
     the driver writes too (MAPHUB_LOG: in the brief log, `mh … (by hand)` and the run's own
     lines; in the full one, `$ mh … (by hand)`, the output and the exit code; with off, no log).
     The terminal shows the full detail whatever the log keeps, and stays the run's input, so
@@ -1199,7 +1205,7 @@ def main() -> int:
         return driver.flag(driver.STOP, "The driver stops once it finishes the listing it is scoring, or at once if it is sleeping "
                            "or waiting for review; commits it has not pushed wait for `mh -p`. "
                            "`mh --status` shows when it has stopped.")
-    if not os.environ.get("MAPHUB_LOGGED"):  # started by hand: into the day's log as well
+    if not os.environ.get("MAPHUB_LOGGED"):  # started by hand: into the month's log as well
         return logged_by_hand(sys.argv[1:])
     global VIA
     VIA = args.via

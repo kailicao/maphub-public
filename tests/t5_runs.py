@@ -88,16 +88,18 @@ def fake_outlines(cfg, via, chunks, portfolios, out_dir):
     for k, chunk in enumerate(chunks):
         (out_dir / f"chunk{k}.json").write_text(json.dumps(
             {"ids": [p["id"] for p in chunk], "participants": list(portfolios), "prompt": cfg["prompt"], "usage": U,
-             "seconds": 1, "scores": {p["id"]: {w: 20 if p["id"].endswith(("2", "12")) else 3 for w in portfolios} for p in chunk}}))
+             "seconds": 1, "model": cfg["model"], "scores": {p["id"]: {w: 20 if p["id"].endswith(("2", "12")) else 3 for w in portfolios} for p in chunk}}))
 def fake_full(cfg, jobs, prefixes, portfolios, scores_dir):
     for who, k, chunk in jobs:
         (scores_dir / who).mkdir(parents=True, exist_ok=True)
         (scores_dir / who / f"chunk{k}.json").write_text(json.dumps(
-            {"ids": [p["id"] for p in chunk], "prompt": cfg["prompt"], "usage": U, "seconds": 1,
+            {"ids": [p["id"] for p in chunk], "prompt": cfg["prompt"], "usage": U, "seconds": 1, "model": cfg["model"],
              "scores": {p["id"]: 50 for p in chunk}}))
 fakes = dict(score_outlines=fake_outlines, score_claude_code=fake_full, check_portfolios=lambda p: None,
              load_participants=lambda folder, legacy=False: {"a": "portfolio"}, write_meta=lambda *a, **k: [],
-             publish_roster=lambda *a, **k: None, portfolios_repo=lambda p: (p, True))
+             publish_roster=lambda *a, **k: None, portfolios_repo=lambda p: (p, True),
+             # the configuration in the repository may name the model's family: the question, answered here
+             ask_claude_code=lambda family: f"claude-{family}-latest", MODEL_STATE=G / "model-state.json")
 kept = {k: getattr(dtab, k) for k in fakes}
 for k, v in fakes.items():
     setattr(dtab, k, v)
@@ -116,6 +118,20 @@ t27 = pq.read_table(dtab.table_path(tables4, "2611", dt.date(2026, 11, 27))).to_
 ok(dict(zip(t27["id"], t27["a"])) == {"00002": 50, "00003": 3}, f"the full pass where the outline sent a paper, else the outline: {t27}")
 m27 = (run4 / "messages" / "2026-11-27.txt").read_text()
 ok("Papers: 2" in m27 and "Full portfolio (outline score 10 or more): a 1" in m27, "the table's own counts")
+named = dtab.load_config(dtab.ROOT / "config-log.json", dt.datetime.now(E).date())["model"]
+if named in dtab.FAMILIES:
+    used = f"claude-{named}-latest"
+    ok(f"({used}, the latest {named}, effort" in m27 and json.loads((G / "model-state.json").read_text())["claude-code"][named]["model"] == used,
+       "a family in the configuration: the run asks once, and the table's commit names the model")
+else:
+    used = named
+    ok(f"({named}, effort" in m27 and not (G / "model-state.json").exists(), "a named model in the configuration: the commit names it, nothing asked")
+saved = sorted((run4 / "scores").rglob("chunk*.json"))
+ok(saved and {json.loads(f.read_text())["model"] for f in saved} == {used} and dtab.saved_model(run4) == used,
+   "every saved request of the run names the model, which a resumed run reads back")
+by = (run4 / "missed-provenance.txt").read_text()
+ok([l.split(":")[0] for l in by.splitlines()] == ["Code", "Portfolios", "Configuration", "Columns"] and f"({dtab.model_text({'model': used, **({'family': named} if named in dtab.FAMILIES else {})})}, effort" in by,
+   f"what scored the missed papers, for a commit of missed papers alone: {by!r}")
 s4 = json.loads((G / "summary4.json").read_text())
 ok(s4["missed"] == {"2026-11-26": 1} and s4["requests"] == 2 and s4["tokens"]["output"] == 8, f"the run's summary and usage: {s4}")
 for k, v in kept.items():
@@ -139,6 +155,10 @@ ok(m1.splitlines()[0] == "Tables for Dec 2, 2026; missed papers for Nov 26, 2026
    f"one table and missed papers: {m1.splitlines()[0]}")
 m0 = lr.group_message([], {"2026-11-26": 1}, "claude-code")
 ok(m0.splitlines()[0] == "Tables for Nov 26, 2026: missed papers only (via claude-code)", "missed papers only")
+m0 = lr.group_message([], {"2026-11-26": 1}, "claude-code", provenance=body.lstrip("\n"))
+ok(m0 == "Tables for Nov 26, 2026: missed papers only (via claude-code)\n\nCode: maphub c\nPortfolios: p\nConfiguration: x\nColumns: a\n"
+   "Missed papers, from the weekly check against arXiv: 2026-11-26 (1)\n" and lr.table_count(m0) == 0,
+   f"missed papers only: the message says what scored them: {m0!r}")
 t3 = "Table for 2026-12-03 (via claude-code)" + body + "Papers: 4"
 try:
     folded = lr.combined([m, t3])

@@ -21,9 +21,10 @@ Code pushed from another computer is picked up on its own: every run pulls and m
 first (on weekends, Monday morning's run, restarting with new scorer code before it scores), and
 when the scorer's code has changed the driver restarts itself between runs. When the morning
 comes during a backfill, the backfill stops after the listing it is scoring. The driver logs to
-.cache/logs/mh-<date>.log, with the mh runs started by hand: one file a day, all kept (a run's
-output stays in the file of the day it started). MAPHUB_LOG (environment or .env) sets what the
-logs keep: brief (the default), one line per event that matters; full, every step; off, no logs.
+.cache/logs/mh-<month>.log, with the mh runs started by hand: one file a month, none removed by
+MapHub (a run's output stays in the file of the month it started). MAPHUB_LOG (environment or
+.env) sets what the logs keep: brief (the default), one line per event that matters; full, every
+step; off, no logs.
 MAPHUB_TIMEZONE sets the zone of the times they and mh --status show (default America/New_York;
 the schedule itself is Eastern time). mh --status reads the state kept in .cache/driver/, so it
 works with any MAPHUB_LOG.
@@ -81,19 +82,54 @@ def now() -> dt.datetime:
 
 
 def log_path() -> Path:
-    """Today's log (mh-2026-10-21.log), shared by the driver and the mh runs started by hand;
-    a run's output goes to the file it started in. Every log is kept. With MAPHUB_LOG=brief
-    (the default) a day of morning runs and backfills writes a few KB; with full, during the
-    legacy survey a busy day wrote about 200 KB, the whole survey about 10-20 MB. With off,
-    there are no logs. Before Oct 31, 2026 the driver's logs were .cache/driver/driver-<date>.log."""
-    return LOGS / f"mh-{now():%Y-%m-%d}.log"
+    """This month's log (mh-2026-12.log, the month in Eastern time), shared by the driver and
+    the mh runs started by hand; a run's output goes to the file it started in. MapHub removes
+    no log. With MAPHUB_LOG=brief (the default) a day of morning runs and backfills writes a
+    few KB; with full, during the legacy survey a busy day wrote about 200 KB, the whole survey
+    about 10-20 MB. With off, there are no logs. Until Dec 2026 the logs were one file a day
+    (mh-<date>.log; join_daily); before Oct 31, 2026 the driver's were
+    .cache/driver/driver-<date>.log."""
+    return LOGS / f"mh-{now():%Y-%m}.log"
+
+
+DAILY = re.compile(r"mh-(\d{4}-\d{2})-\d{2}\.log")  # a log of the time of one file a day
+_joined = False
+
+
+def join_daily() -> None:
+    """The logs of the time of one file a day (mh-2026-10-31.log) joined into their months'
+    files (mh-2026-10.log), in the days' order, each then removed: once, before the first line
+    a process writes, so that a month's file never has its days out of order."""
+    global _joined
+    if _joined:
+        return
+    _joined = True
+    for old in sorted(p for p in LOGS.glob("mh-*.log") if DAILY.fullmatch(p.name)):
+        # Renamed aside first, under this process's own name: of two runs that start together,
+        # only one takes a file, so that no day is written twice.
+        aside = old.with_name(f"{old.name}.{os.getpid()}.joining")
+        try:
+            old.rename(aside)
+        except OSError:  # another run took it meanwhile
+            continue
+        try:
+            text = aside.read_text(encoding="utf-8", errors="replace")
+            with open(LOGS / f"mh-{DAILY.fullmatch(old.name).group(1)}.log", "a", encoding="utf-8") as out:
+                out.write(text)
+            aside.unlink()
+        except OSError:  # it cannot be read or joined: left as it was
+            try:
+                aside.rename(old)
+            except OSError:
+                pass
 
 
 def write(lines: list[str]) -> None:
-    """Append lines to today's log, unless MAPHUB_LOG is off."""
+    """Append lines to this month's log, unless MAPHUB_LOG is off."""
     if not lines or dtab.log_mode() == "off":
         return
     LOGS.mkdir(parents=True, exist_ok=True)
+    join_daily()
     with open(log_path(), "a", encoding="utf-8") as out:
         out.write("".join(line + "\n" for line in lines))
 
@@ -283,7 +319,10 @@ def run(*args: str, watch_morning: bool = False, quiet: bool = False) -> tuple[i
     if limit_open:  # R2
         if reported := reported_limit(output):
             if held is not None:
-                held = None  # limited again: nothing to log (after_stop says it if the reset is new, R4)
+                # limited again: nothing to log (after_stop says it if the reset is new, R4), but the
+                # line on a change of model, which is said once and recorded as said
+                changed, held = [x for x in held if dtab.MODEL_CHANGED in x], None
+                write(changed)
                 log_full(f"Checked: still at a usage limit (reset {dtab.shown(reported[1])})")
         elif now() >= dt.datetime.fromisoformat((weekly_limit() or {}).get("until") or "9999-01-01T00:00+00:00"):
             over()
@@ -762,6 +801,8 @@ def report() -> int:
         print(f"Driver: not running; stopped {dtab.shown(dt.datetime.fromisoformat(s['since']))}"
               if s.get("since") else "Driver: not running")
     print(f"Tables: {table_range()}; last push {last_push()}")
+    for line in model_lines():
+        print(line)
     if line := check_line():
         print(line)
     print(f"Limit: {limit_line()}")
@@ -777,6 +818,26 @@ def report() -> int:
     for text in read_state(STATE / "warned.json").values():
         print(text)
     return 0
+
+
+def model_lines() -> list[str]:
+    """mh --status's lines for a model that the configuration entry in effect names by its
+    family ("opus"): the latest model that the last run found (daily_table.py, latest_model),
+    and since when. None when the entry names a model, or no run has asked yet."""
+    try:
+        family = dtab.load_config(ROOT / "config-log.json", now().date())["model"]
+    except (dtab.MapHubError, OSError, ValueError, KeyError):
+        return []
+    lines = []
+    for via, families in sorted(dtab.model_state().items()):  # {} for a file of another shape
+        if e := families.get(family):
+            try:
+                since = dtab.shown(dt.datetime.fromisoformat(e["since"]))
+            except ValueError:
+                continue
+            lines.append(f"Model: {e['model']}, the latest {family}" + (" in the API's list" if via == "api" else "")
+                         + f" (since {since})")
+    return lines
 
 
 def check_line() -> str | None:

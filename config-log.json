@@ -39,5 +39,19 @@
   "fallbacks": "default",
   "threshold": 10,
   "note": "v1's two passes and wording, with the instructions and the portfolio (or the joint outline) in the system prompt and only the papers in the message, so that a run's requests share a cacheable prefix (DEVELOPMENT.md, Caching test)."
+ },
+ {
+  "effective": "2026-12-24",
+  "model": "opus",
+  "effort": "low",
+  "prompt": "v2",
+  "input": "abstract",
+  "listing": "new",
+  "listings": ["astro-ph", "cs.AI"],
+  "categories": ["astro-ph", "astro-ph.CO", "astro-ph.EP", "astro-ph.GA", "astro-ph.HE", "astro-ph.IM", "astro-ph.SR", "cs.AI"],
+  "chunk_size": 50,
+  "fallbacks": "default",
+  "threshold": 10,
+  "note": "The latest Opus in place of Opus 5.5, at the same effort level; nothing else changed. The entry names the family: each run asks which model that is (Opus 5.6 on Dec 24, 2026) and scores with it, each table's commit names it, and the model changes by itself when a newer Opus comes. Taken with no comparison of models on a listing (DEVELOPMENT.md, Choosing the model)."
  }
 ]

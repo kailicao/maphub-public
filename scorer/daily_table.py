@@ -135,6 +135,10 @@ USAGE_LIMIT = re.compile(r"hit your [\w -]*limit", re.I)  # Claude Code's messag
 BATCH_ROUNDS = 3  # batch mode: resubmissions of failed requests
 BATCH_POLL = 60
 CLAUDE_CODE_TIMEOUT = 900  # seconds per request through Claude Code
+FAMILIES = ("opus", "sonnet", "haiku")  # as a configuration entry's "model": the latest model of that family
+ASK_TIMEOUT = 180  # seconds for the one request that asks Claude Code which model a family's name gives
+MODEL_STATE = ROOT / ".cache" / "driver" / "model.json"  # the model each family last gave, by route (mh --status)
+MODEL_CHANGED = "The model changed: "  # the log's line on the day a family gives a newer model (the driver never drops it)
 CLAUDE_CODE_SYSTEM = "You score arXiv papers for relevance to a research portfolio. Reply with JSON only."
 SCORES_SCHEMA = json.dumps({
     "type": "object",
@@ -429,6 +433,132 @@ def load_config(path: Path, date: dt.date) -> dict:
     if not cfg.get("listings"):
         raise MapHubError(f"{path.name}: the entry in effect names no listings")
     return cfg
+
+
+def ask_claude_code(family: str) -> str:
+    """The model that Claude Code gives for a family's name ("opus"): one small request in
+    the form of the scoring requests, whose reply names the model that answered."""
+    env = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")}
+    command = ["claude", "-p", "--model", family, "--tools", "", "--system-prompt", "Reply with the word ok.",
+               "--output-format", "json", "--no-session-persistence", "--setting-sources", "", "--effort", "low"]
+    with tempfile.TemporaryDirectory() as empty:
+        try:
+            run = subprocess.run(command, input="ok?", capture_output=True, text=True, cwd=empty, env=env,
+                                 timeout=ASK_TIMEOUT)
+        except FileNotFoundError:
+            raise MapHubError("the claude command was not found; install Claude Code")
+        except subprocess.TimeoutExpired:
+            raise MapHubError(f"no reply within {ASK_TIMEOUT} s")
+    try:
+        out = json.loads(run.stdout) if run.stdout.strip() else {}
+    except json.JSONDecodeError:
+        out = {}
+    if run.returncode != 0 or out.get("is_error") or out.get("subtype") != "success":
+        raise MapHubError(str(out.get("result") or run.stderr.strip() or f"exit {run.returncode}")[:300])
+    names = [m for m in out.get("modelUsage") or {} if m.startswith(f"claude-{family}-")]
+    if len(names) != 1:
+        raise MapHubError(f"the reply names {', '.join(sorted(out.get('modelUsage') or {})) or 'no model'}, "
+                          f"not one model of {family}")
+    return names[0]
+
+
+def ask_api(family: str) -> str:
+    """The newest model of a family in the Claude API's list of models."""
+    try:
+        models = [m for m in anthropic.Anthropic().models.list() if m.id.startswith(f"claude-{family}-")]
+    except anthropic.AnthropicError as e:
+        raise MapHubError(f"the API's list of models: {e}"[:300])
+    if not models:
+        raise MapHubError(f"the API's list of models holds no model of {family}")
+    return max(models, key=lambda m: m.created_at).id
+
+
+def saved_model(run_dir: Path, prompt: str | None = None) -> str | None:
+    """The model that a run's saved requests name (each chunk*.json under scores/ records its
+    model), or None when the run has saved none; with `prompt`, only the requests of that
+    prompt version count, as only they are kept when the run resumes. Where they name more
+    than one (a run from before a run kept to its model), the one with the most requests,
+    with a warning."""
+    names: dict[str, int] = {}
+    for f in sorted((run_dir / "scores").rglob("chunk*.json")):
+        try:
+            saved = read_json(f)
+            name = saved.get("model")
+        except (OSError, ValueError, AttributeError):
+            continue
+        if name and (prompt is None or saved.get("prompt", "v1") == prompt):
+            names[name] = names.get(name, 0) + 1
+    if not names:
+        return None
+    most = max(sorted(names), key=names.get)
+    if len(names) > 1:
+        log(f"Warning: this run's saved requests name {len(names)} models ({', '.join(sorted(names))}); "
+            f"the rest is scored with {most}")
+    return most
+
+
+def model_state() -> dict:
+    """What MODEL_STATE holds, {route: {family: {"model", "since"}}}; a file that cannot be read
+    or is of another shape counts as empty, so that it stops no run, and the next answer
+    writes it anew."""
+    try:
+        state = read_json(MODEL_STATE)
+    except (OSError, ValueError):
+        return {}
+    ok = isinstance(state, dict) and all(
+        isinstance(families, dict) and all(isinstance(e, dict) and isinstance(e.get("model"), str)
+                                           and isinstance(e.get("since"), str) for e in families.values())
+        for families in state.values())
+    return state if ok else {}
+
+
+def latest_model(cfg: dict, via: str, run_dir: Path, record: bool = True) -> dict:
+    """The entry with the model that this run scores with, so that a run's requests all name
+    one model.
+
+    A run that has saved requests finishes on the model they name (saved_model), whatever
+    the entry in effect names now: a newer model of its family, or another entry's model.
+    A run that has saved none takes the entry's model; a family's name ("opus") stands for
+    the latest model of that family, which the run asks for once, before its first request.
+
+    When that answer differs from the last one (MODEL_STATE), one line says so in every log
+    (MODEL_CHANGED). When the question fails, the run scores with the last model found and
+    warns; a usage limit stops the run as it stops a scoring request. A trial (record=False)
+    asks too, and neither records its answer nor says a change, which are the real runs'.
+    """
+    entry = cfg["model"]
+    family = entry if entry in FAMILIES else None
+    state = model_state()
+    last = state.get(via, {}).get(family, {}).get("model") if family else None
+    saved = saved_model(run_dir, cfg.get("prompt"))
+    if saved:
+        if saved == entry:
+            return cfg
+        if saved != last:  # not the model a new run would take: said, since the commit names it
+            detail(f"Resuming with {saved}, the model of this run's saved requests")
+        return {**cfg, "model": saved, **({"family": family} if saved == last else {})}
+    if not family:
+        return cfg
+    try:
+        name = ask_api(family) if via == "api" else ask_claude_code(family)
+    except MapHubError as e:
+        if USAGE_LIMIT.search(str(e)):
+            detail(f"Asking which model is the latest {family}: {e}")  # with the reset time, for the driver
+            raise ScoringStopped(LIMIT_STOP)
+        if not last:
+            raise MapHubError(f"could not ask which model is the latest {family} ({e}), and none was found before")
+        log(f"Warning: could not ask which model is the latest {family} ({e}); scoring with the last one found, {last}")
+        name = last
+    if not record:
+        detail(f"The latest {family}, via {via}: {name} (a trial: not recorded)")
+    elif name != last:
+        if last:
+            log(f"{MODEL_CHANGED}{last} to {name} (the latest {family}, via {via})")
+        else:
+            detail(f"The latest {family}, via {via}: {name}")
+        state.setdefault(via, {})[family] = {"model": name, "since": dt.datetime.now(EASTERN).isoformat(timespec="minutes")}
+        write_json(MODEL_STATE, state)
+    return {**cfg, "model": name, "family": family}
 
 
 def use_listings(cfg: dict) -> None:
@@ -1261,7 +1391,8 @@ def score_direct(client, cfg, jobs, prefixes, portfolios, scores_dir) -> None:
             write_json(
                 scores_dir / who / f"chunk{k}.json",
                 {"ids": [p["id"] for p in chunk], "scores": scores, "usage": usage,
-                 "seconds": round(seconds, 1), "model": message.model, "prompt": cfg["prompt"]},
+                 # "model": the run's (saved_model reads it back); "answered": the reply's, a fallback's included
+                 "seconds": round(seconds, 1), "model": cfg["model"], "answered": message.model, "prompt": cfg["prompt"]},
             )
             detail(f"  {job_name(n, len(jobs), who, k)}: {len(scores)} scores, {seconds:.0f} s, "
                 f"tokens in {usage['input']} + cache write {usage['cache_write']} "
@@ -1497,7 +1628,7 @@ def score_batch(client, cfg, jobs, prefixes, portfolios, scores_dir, state: Path
             write_json(
                 scores_dir / who / f"chunk{k}.json",
                 {"ids": [p["id"] for p in chunk], "scores": scores,
-                 "usage": usage_dict(message), "seconds": None, "model": message.model},
+                 "usage": usage_dict(message), "seconds": None, "model": cfg["model"], "answered": message.model},
             )
         state.unlink()
 
@@ -2093,6 +2224,14 @@ def summarize(files: list[Path]) -> None:
 # ------------------------------------------------------------------------- main
 
 
+def model_text(cfg: dict) -> str:
+    """The model as a table's commit names it: "claude-opus-5-6, the latest opus" when the
+    entry names a family and the run scored with its latest model (latest_model), else the
+    model's name alone (a named entry's, or that of a run that finished on an earlier model),
+    or the family's, for a table that no request scored."""
+    return f"{cfg['model']}, the latest {cfg['family']}" if cfg.get("family") else cfg["model"]
+
+
 def write_commit_message(args, date, cfg, via, columns, n_papers, n_skipped, n_meta=0,
                          note: str | None = None, promoted: dict[str, int] | None = None,
                          path: Path | None = None, top: bool = True) -> None:
@@ -2105,23 +2244,7 @@ def write_commit_message(args, date, cfg, via, columns, n_papers, n_skipped, n_m
     `git log -- <table>` gives each table's full history. scorer/local_run.py
     commits with this message; by hand, use `git commit -F .work/commit-message.txt`.
     """
-    head = subprocess.run(["git", "-C", str(args.portfolios), "rev-parse", "--short", "HEAD"],
-                          capture_output=True, text=True).stdout.strip() or "unknown"
-    top, own = portfolios_repo(args.portfolios)
-    source = f"{args.portfolios.name} {head}" if own else f"{args.portfolios.name}/ in {top.name} {head}"
-    # The code that scored the table: a table scored before a code change may be committed
-    # after it (pending backfills are replayed on top of pulled commits), so it names its own:
-    # the last commit that changed scorer/ (HEAD may be a table commit).
-    code = subprocess.run(["git", "-C", str(ROOT), "log", "-1", "--format=%h", "--", "scorer"],
-                          capture_output=True, text=True).stdout.strip() or "unknown"
-    edited = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--", "scorer", "config-log.json"],
-                            capture_output=True, text=True).stdout.strip()
-    lines = [f"Table for {date.isoformat()} (via {via})", "",
-             f"Code: {ROOT.name} {code}" + (" with local changes" if edited else ""),
-             f"Portfolios: {source}",
-             f"Configuration: entry effective {cfg['effective']} ({cfg['model']}, "
-             f"effort {cfg.get('effort') or 'default'}, prompt {cfg['prompt']})",
-             f"Columns: {', '.join(columns)}",
+    lines = [f"Table for {date.isoformat()} (via {via})", "", *provenance(args, cfg, columns),
              f"Papers: {n_papers}" + (f" ({n_skipped} already scored on another date, left out)"
                                       if n_skipped else "")]
     if promoted:
@@ -2137,6 +2260,27 @@ def write_commit_message(args, date, cfg, via, columns, n_papers, n_skipped, n_m
     path = path or args.work / "commit-message.txt"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def provenance(args, cfg, columns) -> list[str]:
+    """The lines of a commit message that say what produced its scores: the code, the
+    portfolios, the configuration entry with the model, and the columns."""
+    head = subprocess.run(["git", "-C", str(args.portfolios), "rev-parse", "--short", "HEAD"],
+                          capture_output=True, text=True).stdout.strip() or "unknown"
+    top, own = portfolios_repo(args.portfolios)
+    source = f"{args.portfolios.name} {head}" if own else f"{args.portfolios.name}/ in {top.name} {head}"
+    # The code that scored the table: a table scored before a code change may be committed
+    # after it (pending backfills are replayed on top of pulled commits), so it names its own:
+    # the last commit that changed scorer/ (HEAD may be a table commit).
+    code = subprocess.run(["git", "-C", str(ROOT), "log", "-1", "--format=%h", "--", "scorer"],
+                          capture_output=True, text=True).stdout.strip() or "unknown"
+    edited = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--", "scorer", "config-log.json"],
+                            capture_output=True, text=True).stdout.strip()
+    return [f"Code: {ROOT.name} {code}" + (" with local changes" if edited else ""),
+            f"Portfolios: {source}",
+            f"Configuration: entry effective {cfg['effective']} ({model_text(cfg)}, "
+            f"effort {cfg.get('effort') or 'default'}, prompt {cfg['prompt']})",
+            f"Columns: {', '.join(columns)}"]
 
 
 def group_papers(args, group: dict) -> tuple[list[dict], dict[str, dict]]:
@@ -2184,8 +2328,9 @@ def write_group(args, cfg, via, day_dir: Path, plan: dict[str, dict], papers: li
     """The tables of a run that holds several listings: each paper in its own listing's table
     (rows added to a table that exists, for missed papers), an empty table for a listing with
     nothing left to score, each new table's commit message in <run>/messages/<date>.txt, the
-    missed papers' counts in <run>/missed.json, and the run's summary (MAPHUB_SUMMARY), from
-    which local_run.py makes one commit."""
+    missed papers' counts in <run>/missed.json with what scored them in
+    <run>/missed-provenance.txt, and the run's summary (MAPHUB_SUMMARY), from which
+    local_run.py makes one commit."""
     columns = sorted(scores) or sorted(load_participants(args.portfolios, legacy=legacy))
     by_listing: dict[str, list[dict]] = {}
     for p in papers:
@@ -2223,6 +2368,8 @@ def write_group(args, cfg, via, day_dir: Path, plan: dict[str, dict], papers: li
         dates[d] = {"papers": len(mine), "empty": not mine}
     publish_roster(args.tables, args.portfolios)
     write_json(day_dir / "missed.json", missed)
+    if missed:  # rows added to tables that exist: what scored them, for a commit of missed papers alone
+        write_text(day_dir / "missed-provenance.txt", "\n".join(provenance(args, cfg, columns)) + "\n")
     if path := os.environ.get("MAPHUB_SUMMARY"):
         write_json(Path(path), {"dates": dates, "missed": missed, "papers": len(papers), **LAST_USAGE})
     return 0
@@ -2417,8 +2564,10 @@ def main() -> int:
             raise MapHubError(f"prompt {cfg['prompt']} scores in two passes; --batch is not supported")
         chunks = make_chunks(papers, cfg["chunk_size"])
         scores_dir = day_dir / "scores"
+        if papers:  # a run with nothing to score asks nothing
+            cfg = latest_model(cfg, via, day_dir, record=not args.test)
         detail(f"{date}: {len(papers)} papers in {len(chunks)} chunks, {len(portfolios)} "
-            f"participants; {cfg['model']}, effort {cfg.get('effort')}, prompt {cfg['prompt']}; "
+            f"participants; {model_text(cfg)}, effort {cfg.get('effort')}, prompt {cfg['prompt']}; "
             f"via {via}" + ("" if cfg["cache"] or via != "api" or two_pass else "; no caching (one participant)"))
 
         def done(folder: Path, who: str, k: int, chunk: list[dict]) -> bool:

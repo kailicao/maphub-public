@@ -18,6 +18,25 @@ def at(y, mo, d, h, mi):
 def fixed_now(t):
     driver.now = lambda: t
 
+# The logs: one file a month, and the files of the time of one a day joined into their months' files, once
+driver.LOGS.mkdir()
+for name, text in (("mh-2026-10-31.log", "a\n"), ("mh-2026-11-02.log", "b\n"), ("mh-2026-11-19.log", "c\n"), ("other.log", "x\n")):
+    (driver.LOGS / name).write_text(text)
+fixed_now(at(2026, 11, 20, 8, 0))
+driver._joined = False
+driver.log("d")
+ok(sorted(p.name for p in driver.LOGS.iterdir()) == ["mh-2026-10.log", "mh-2026-11.log", "other.log"]
+   and (driver.LOGS / "mh-2026-10.log").read_text() == "a\n"
+   and (driver.LOGS / "mh-2026-11.log").read_text() == "b\nc\n[Fri Nov 20 08:00 ET] d\n"
+   and driver.log_path().name == "mh-2026-11.log", "logs: one file a month, the daily files joined in their days' order")
+(driver.LOGS / "mh-2026-11-21.log").write_text("late\n")
+driver.log("e")
+ok((driver.LOGS / "mh-2026-11-21.log").exists() and (driver.LOGS / "mh-2026-11.log").read_text().endswith("] d\n[Fri Nov 20 08:00 ET] e\n"),
+   "logs: joined once per process, not at every line")
+for p in driver.LOGS.iterdir():
+    p.unlink()
+driver.now = real["now"]
+
 # --status on a mocked state (the approved four lines)
 driver.running, driver.waiting_commits = (lambda: True), (lambda: 3)
 real_index = dtab.index_dates
@@ -110,6 +129,12 @@ before = logtext()
 fake_runner(printing([B + "Backfilling from 2003-05-09", F + W.format("Nov 29, 1pm"), F + stopped]))
 driver.run("-bb")
 ok(logtext() == before, "R2: a quiet check logs nothing")
+changed = dtab.MODEL_CHANGED + "claude-opus-5-6 to claude-opus-5-7 (the latest opus, via claude-code)"
+fake_runner(printing([B + "Backfilling from 2003-05-09", changed, F + W.format("Nov 29, 1pm"), F + stopped]))
+driver.run("-bb")
+new = logtext()[len(before):].splitlines()
+ok(len(new) == 1 and new[0].endswith(changed), f"R2: a quiet check keeps the one line on a change of model, which is said once: {new}")
+before = logtext()
 driver.after_stop(0, W.format("Nov 30, 9am"), "backfilling")
 ok(logtext().count("Weekly limit reached") == 2 and "No scoring until Mon Nov 30 09:00 ET" in logtext(), "R4: a new reset is said")
 # R2: no request, no end (a holiday's empty table, a push)

@@ -108,6 +108,157 @@ for stop, limit in ((dtab.LIMIT_STOP, True), ("6 requests failed in a row (an ou
 dtab.load_config = real_cfg
 del os.environ["MAPHUB_UNATTENDED"]
 
+# A family's name as the model ("opus"): asked once per run and kept in the run's folder; a change is said once
+real_cc, real_api, real_state = dtab.ask_claude_code, dtab.ask_api, dtab.MODEL_STATE
+dtab.MODEL_STATE = TMP / "model" / "state" / "model.json"
+asked = []
+def gives(answer):
+    def ask(family):
+        asked.append(family)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+    dtab.ask_claude_code = dtab.ask_api = ask
+def run_dir(n):
+    return TMP / "model" / f"run{n}"
+def stopped(*a):
+    try:
+        return dtab.latest_model(*a)
+    except dtab.MapHubError as e:
+        return e
+entry = {"effective": "2026-12-24", "model": "opus", "effort": "low", "prompt": "v2"}
+gives("claude-opus-5-6")
+named = {**entry, "model": "claude-opus-5-5"}
+ok(dtab.latest_model(named, "claude-code", run_dir(1)) == named and not asked and dtab.model_text(named) == "claude-opus-5-5",
+   "a named model: nothing asked, and the commit names it")
+cfg, _, err = captured(dtab.latest_model, entry, "claude-code", run_dir(1))
+ok(cfg == {**entry, "model": "claude-opus-5-6", "family": "opus"} and asked == ["opus"]
+   and err == F + "The latest opus, via claude-code: claude-opus-5-6\n", f"a family: asked once, the first answer in the full log only: {err!r}")
+ok(dtab.model_text(cfg) == "claude-opus-5-6, the latest opus" and dtab.model_text(entry) == "opus", "the commit's words for the model")
+def save_request(n, model, who="a", k=0, prompt="v2"):  # a saved request of a run, as the scorer writes it, with its model
+    dtab.write_json(run_dir(n) / "scores" / who / f"chunk{k}.json", {"ids": [], "scores": {}, "model": model, "prompt": prompt})
+def state():
+    return json.loads(dtab.MODEL_STATE.read_text())
+save_request(1, "claude-opus-5-6")
+gives("claude-opus-5-7")
+cfg, _, err = captured(dtab.latest_model, entry, "claude-code", run_dir(1))
+ok(cfg == {**entry, "model": "claude-opus-5-6", "family": "opus"} and asked == ["opus"] and not err,
+   "a run that resumes: the model of its saved requests, nothing asked")
+cfg, _, err = captured(dtab.latest_model, entry, "claude-code", run_dir(2))
+ok(cfg["model"] == "claude-opus-5-7" and err == "The model changed: claude-opus-5-6 to claude-opus-5-7 (the latest opus, via claude-code)\n"
+   and err.startswith(dtab.MODEL_CHANGED), f"a newer model: one line in every log: {err!r}")
+save_request(2, "claude-opus-5-7")
+cfg, _, err = captured(dtab.latest_model, entry, "claude-code", run_dir(3))
+ok(cfg["model"] == "claude-opus-5-7" and not err and asked == ["opus"] * 3, "the same model at the next run: no line; a run with no saved request asks again")
+cfg, _, err = captured(dtab.latest_model, entry, "claude-code", run_dir(1))
+ok(cfg == {**entry, "model": "claude-opus-5-6"} and dtab.model_text(cfg) == "claude-opus-5-6" and state()["claude-code"]["opus"]["model"] == "claude-opus-5-7"
+   and err == F + "Resuming with claude-opus-5-6, the model of this run's saved requests\n",
+   f"an older run that resumes after a change: its own model, named alone in the commit, and no change said: {err!r}")
+save_request(7, "claude-opus-5-5")
+cfg, _, err = captured(dtab.latest_model, entry, "claude-code", run_dir(7))
+ok(cfg == {**entry, "model": "claude-opus-5-5"} and asked == ["opus"] * 3,
+   "a run left unfinished under a named model, resumed under the family: it finishes on its model (one model per table)")
+cfg, _, err = captured(dtab.latest_model, named, "claude-code", run_dir(2))
+ok(cfg == {**named, "model": "claude-opus-5-7"} and asked == ["opus"] * 3, "the entry changed to a named model with a run unfinished: the run finishes on its model")
+cfg, _, err = captured(dtab.latest_model, {**entry, "model": "sonnet"}, "claude-code", run_dir(2))
+ok(dtab.model_text(cfg) == "claude-opus-5-7" and asked == ["opus"] * 3, "the entry changed to another family: the run's model, not called the latest of that family")
+save_request(8, "claude-opus-5-5", k=0); save_request(8, "claude-opus-5-6", k=1); save_request(8, "claude-opus-5-6", who="b")
+cfg, _, err = captured(dtab.latest_model, entry, "claude-code", run_dir(8))
+ok(cfg["model"] == "claude-opus-5-6" and err.startswith("Warning: this run's saved requests name 2 models (claude-opus-5-5, claude-opus-5-6); the rest is scored with claude-opus-5-6"),
+   "saved requests of two models (a run from before this rule): the one with more, with a warning")
+save_request(11, "claude-opus-5-5", prompt="v1")
+cfg, _, err = captured(dtab.latest_model, entry, "claude-code", run_dir(11))
+ok(cfg["model"] == "claude-opus-5-7" and asked == ["opus"] * 4, "saved requests of another prompt version, which a resumed run scores again, do not set the model")
+gives(dtab.MapHubError("exit 1"))
+cfg, _, err = captured(dtab.latest_model, entry, "claude-code", run_dir(4))
+ok(cfg["model"] == "claude-opus-5-7"
+   and err == "Warning: could not ask which model is the latest opus (exit 1); scoring with the last one found, claude-opus-5-7\n",
+   f"the question fails: the last model found, with a warning: {err!r}")
+e, _, err = captured(stopped, entry, "api", run_dir(5))
+ok(isinstance(e, dtab.MapHubError) and not isinstance(e, dtab.ScoringStopped) and "none was found before" in str(e)
+   and "api" not in state(), "the question fails with no model found before (each route has its own): an error")
+gives(dtab.MapHubError("You've hit your session limit · resets 3am (America/New_York)"))
+e, _, err = captured(stopped, entry, "claude-code", run_dir(6))
+ok(isinstance(e, dtab.ScoringStopped) and str(e) == dtab.LIMIT_STOP and err.startswith(F + "Asking which model is the latest opus: You've hit")
+   and "resets 3am" in err, "a usage limit at the question: the run stops as at a scoring request")
+gives("claude-opus-5-8")
+cfg, _, err = captured(dtab.latest_model, entry, "claude-code", run_dir(9), record=False)
+ok(cfg["model"] == "claude-opus-5-8" and err == F + "The latest opus, via claude-code: claude-opus-5-8 (a trial: not recorded)\n"
+   and state()["claude-code"]["opus"]["model"] == "claude-opus-5-7", f"a trial asks, and records nothing: {err!r}")
+cfg, _, err = captured(dtab.latest_model, {**entry, "model": "sonnet"}, "claude-code", run_dir(9), record=False)
+ok("sonnet" not in state()["claude-code"], "a trial of another family leaves no line for mh --status")
+cfg, _, err = captured(dtab.latest_model, entry, "claude-code", run_dir(10))
+ok(err.startswith("The model changed: claude-opus-5-7 to claude-opus-5-8"), "the change that a trial saw first is still said by the next run")
+gives("claude-opus-5-7")
+captured(dtab.latest_model, entry, "api", run_dir(5))
+real_load = dtab.load_config
+dtab.load_config = lambda *a: entry
+lines = driver.model_lines()
+ok(len(lines) == 2 and lines[0].startswith("Model: claude-opus-5-7, the latest opus in the API's list (since ")
+   and lines[1].startswith("Model: claude-opus-5-8, the latest opus (since "), f"mh --status's lines: {lines}")
+dtab.load_config = lambda *a: named
+ok(driver.model_lines() == [], "mh --status: no line on a family while the entry in effect names a model")
+dtab.load_config = lambda *a: entry
+good = dtab.MODEL_STATE.read_text()
+for bad in ("[]", "{not json", '{"claude-code": []}', '{"claude-code": {"opus": "claude-opus-5-7"}}'):
+    dtab.MODEL_STATE.write_text(bad)
+    ok(dtab.model_state() == {} and driver.model_lines() == [], f"a state file of another shape counts as empty: {bad}")
+gives("claude-opus-5-8")
+cfg, _, err = captured(dtab.latest_model, entry, "claude-code", run_dir(12))
+ok(cfg["model"] == "claude-opus-5-8" and err == F + "The latest opus, via claude-code: claude-opus-5-8\n" and state()["claude-code"]["opus"]["model"] == "claude-opus-5-8",
+   f"a state file of another shape stops no run, and the next answer writes it anew: {err!r}")
+dtab.MODEL_STATE.write_text('{"claude-code": {"opus": {"model": "claude-opus-5-8", "since": "then"}}}')
+ok(driver.model_lines() == [], "mh --status: a time that cannot be read gives no line, and no error")
+dtab.MODEL_STATE.write_text(good)
+dtab.load_config = real_load
+dtab.ask_claude_code, dtab.ask_api = real_cc, real_api
+
+# The question itself: Claude Code's reply names the model that answered; the API's list gives the newest
+class Reply:
+    def __init__(self, out, code=0):
+        self.stdout, self.stderr, self.returncode = json.dumps(out), "", code
+real_run, sent = subprocess.run, []
+def replies(out, code=0):
+    def run(command, **kw):
+        sent.append((command, kw))
+        return Reply(out, code)
+    subprocess.run = run
+def asking(fn, family="opus"):
+    try:
+        return fn(family)
+    except dtab.MapHubError as e:
+        return e
+replies({"subtype": "success", "is_error": False, "modelUsage": {"claude-opus-5-6": {}}})
+command, kw = (asking(dtab.ask_claude_code), sent[-1])[1]
+ok(asking(dtab.ask_claude_code) == "claude-opus-5-6" and command[command.index("--model") + 1] == "opus"
+   and command[command.index("--tools") + 1] == "" and "ANTHROPIC_API_KEY" not in kw["env"], "Claude Code: the family's name sent, the model that answered returned")
+replies({"subtype": "success", "is_error": False, "modelUsage": {"claude-sonnet-5-6": {}}})
+ok("names claude-sonnet-5-6, not one model of opus" in str(asking(dtab.ask_claude_code)), "Claude Code: an answer from another family is refused")
+replies({"subtype": "success", "is_error": False})
+ok("names no model" in str(asking(dtab.ask_claude_code)), "Claude Code: a reply that names no model is refused")
+replies({"subtype": "error", "is_error": True, "result": "You've hit your weekly limit"}, 1)
+ok(dtab.USAGE_LIMIT.search(str(asking(dtab.ask_claude_code))), "Claude Code: a failed request keeps its message")
+subprocess.run = real_run
+class Listed:
+    def __init__(self, id, created_at):
+        self.id, self.created_at = id, created_at
+class Client:
+    listed = [Listed("claude-opus-5-5", dt.datetime(2026, 9, 1)), Listed("claude-opus-5-6", dt.datetime(2026, 12, 1)),
+              Listed("claude-sonnet-5-6", dt.datetime(2026, 12, 2)), Listed("claude-opus-4-8", dt.datetime(2026, 5, 1))]
+    @property
+    def models(self):
+        return self
+    def list(self):
+        if Client.listed is None:
+            raise dtab.anthropic.AnthropicError("no key")
+        return iter(Client.listed)
+real_client, dtab.anthropic.Anthropic = dtab.anthropic.Anthropic, Client
+ok(asking(dtab.ask_api) == "claude-opus-5-6" and asking(dtab.ask_api, "sonnet") == "claude-sonnet-5-6", "the API: the newest model of the family in the list")
+ok("holds no model of haiku" in str(asking(dtab.ask_api, "haiku")), "the API: a family with no model in the list")
+Client.listed = None
+ok("the API's list of models: no key" in str(asking(dtab.ask_api)), "the API: an error of the client keeps its message")
+dtab.anthropic.Anthropic, dtab.MODEL_STATE = real_client, real_state
+
 # local_run.score(): marks relayed, the scorer's own error not repeated, Incomplete's kind, the summary
 work = TMP / "lr"; (work / "scorer").mkdir(parents=True)
 lr.ROOT, lr.WORK, lr.SUMMARY = work, work / ".work", work / ".work" / "summary.json"

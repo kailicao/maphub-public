@@ -9,14 +9,21 @@
 // DataCite, which holds the metadata of arXiv's DOIs (10.48550/arXiv.<ID>);
 // the arXiv API sends no CORS header, so a browser cannot ask it directly. For
 // the rare paper whose DOI DataCite lacks, the scorer writes <date>.meta.json
-// beside the day's Parquet file, read only when DataCite leaves gaps.
+// beside the day's Parquet file, read only when DataCite leaves gaps. The rows
+// are drawn from the tables alone, at once, and each title fills in as DataCite
+// answers, so a slow DataCite delays the titles and not the scores.
 //
 // Selecting a participant sorts papers by relevance to them and participants by
 // similarity to them; selecting a paper sorts papers by similarity to it and
 // participants by its relevance to them. Similarity is the Pearson correlation
 // of that day's scores. The selection is kept in the URL hash (#p=… or #paper=…).
 
-import { parquetReadObjects } from "https://cdn.jsdelivr.net/npm/hyparquet@1.31.2/+esm";
+// The Parquet reader, hyparquet, comes from the jsDelivr CDN. Its import starts here and is
+// awaited where the first table is read: The page's own files are fetched meanwhile, and a
+// CDN that cannot be reached shows as a message, where an import at the top would leave
+// the page at "Loading…".
+const HYPARQUET = "https://cdn.jsdelivr.net/npm/hyparquet@1.31.2/+esm";
+const parquetReader = import(HYPARQUET).catch(() => null);
 
 // Sequential ramps ending in Michigan Blue (#00274c), from score 0 to 100. Low
 // scores fade into the page, so the few high ones stand out. In dark mode the
@@ -28,6 +35,16 @@ const URL_DELAY = 500; // ms of hovering over an arXiv ID before its URL pops up
 const DATACITE = "https://api.datacite.org/dois";
 const DATACITE_FIELDS = "titles,creators,subjects";
 const SEARCH_BATCH = 100; // DOIs per DataCite search, to keep URLs short
+// A search takes DataCite seconds, and on some days many (1 to 26 s a search when measured on
+// Dec 28, 2026), while one DOI by itself takes about a second or less: The papers of a list
+// are asked for one by one from the top, this many at once (36 papers took about 2 s that
+// way when measured), with the searches beside, and a list no longer than NO_SEARCH_UP_TO
+// needs no search.
+const ALONE_AT_ONCE = 12;
+const NO_SEARCH_UP_TO = 24;
+// A request to DataCite is given up after this many ms, so one that hangs holds no title
+// back for longer.
+const DATACITE_LIMIT = 8000;
 
 const TOP_N = 50;      // papers shown on the top-papers page unless the URL asks for more or fewer
 const TOP_MAX = 500;   // its default range is the past calendar month, up to the latest table
@@ -100,29 +117,48 @@ function fromDataCite(record) {
   }];
 }
 
-async function fetchPaperInfo(ids) {
+// Titles from DataCite for the given arXiv IDs, in the order their rows are shown. Each
+// answer is also handed to `tell` as it arrives ({arXiv ID: paper}), so that rows are
+// filled while slower answers are still on their way.
+async function fetchPaperInfo(ids, tell = () => {}) {
   const info = {};
   const keep = async (url, pick) => {
+    // A request that outlasts the limit is given up, the reading of its answer included.
+    const limit = new AbortController();
+    const timer = setTimeout(() => limit.abort(), DATACITE_LIMIT);
     try {
-      const resp = await fetch(url);
+      const resp = await fetch(url, { signal: limit.signal });
       if (!resp.ok) return;
-      for (const record of pick(await resp.json())) {
-        const [id, paper] = fromDataCite(record);
-        info[id] = paper;
-      }
-    } catch { /* missing titles are shown as unavailable */ }
+      const part = Object.fromEntries(pick(await resp.json()).map(fromDataCite));
+      Object.assign(info, part);
+      tell(part);
+    } catch { /* missing titles are shown as unavailable */ } finally { clearTimeout(timer); }
   };
-  const batches = [];
-  for (let i = 0; i < ids.length; i += SEARCH_BATCH) batches.push(ids.slice(i, i + SEARCH_BATCH));
-  await Promise.all(batches.map((part) => keep(`${DATACITE}?${new URLSearchParams({
-    // Each DOI in quotes, so that old IDs (astro-ph/0601234) keep their slash (escaped, they matched nothing).
-    query: `doi:(${part.map((id) => `"10.48550/arxiv.${id}"`).join(" OR ")})`,
-    "page[size]": String(part.length),
-    "fields[dois]": DATACITE_FIELDS,
-  })}`, (json) => json.data)));
-  // DataCite's search index can lag behind new DOIs; ask for the rest one by one.
-  await Promise.all(ids.filter((id) => !info[id]).map((id) => keep(
-    `${DATACITE}/10.48550/arxiv.${id}?fields[dois]=${DATACITE_FIELDS}`, (json) => [json.data])));
+  // One pass down the list, a few single lookups at a time, so the titles come from the top
+  // down; a paper that a search has answered for meanwhile is skipped. The pass also finds
+  // what a search misses (DataCite's search index can lag behind new DOIs) or gives up on.
+  const queue = [...ids];
+  const ahead = new Set(ids); // the papers the pass has not reached yet
+  const pass = Promise.all(Array.from({ length: ALONE_AT_ONCE }, async () => {
+    for (let id; (id = queue.shift());) {
+      ahead.delete(id);
+      if (!info[id]) await keep(`${DATACITE}/10.48550/arxiv.${id}?fields[dois]=${DATACITE_FIELDS}`, (json) => [json.data]);
+    }
+  }));
+  // Beside it, the searches, one after another from the top, each for the papers of its
+  // hundred that the pass has not reached: An answer fills the rows below the pass's front
+  // at once, and never a row below an empty hundred. A list of a few papers needs none.
+  for (let i = 0; ids.length > NO_SEARCH_UP_TO && i < ids.length; i += SEARCH_BATCH) {
+    const part = ids.slice(i, i + SEARCH_BATCH).filter((id) => ahead.has(id) && !info[id]);
+    if (part.length <= ALONE_AT_ONCE) continue; // the pass has them sooner than a search answers
+    await keep(`${DATACITE}?${new URLSearchParams({
+      // Each DOI in quotes, so that old IDs (astro-ph/0601234) keep their slash (escaped, they matched nothing).
+      query: `doi:(${part.map((id) => `"10.48550/arxiv.${id}"`).join(" OR ")})`,
+      "page[size]": String(part.length),
+      "fields[dois]": DATACITE_FIELDS,
+    })}`, (json) => json.data);
+  }
+  await pass;
   return info;
 }
 
@@ -152,17 +188,19 @@ function fullId(yymm, row) {
 }
 
 async function readTable(file) {
-  const resp = await fetch(TABLES + file);
+  const [reader, resp] = await Promise.all([parquetReader, fetch(TABLES + file)]);
+  if (!reader) throw new Error(`the Parquet reader could not be loaded from ${new URL(HYPARQUET).host}`);
   if (!resp.ok) throw new Error(`${file}: HTTP ${resp.status}`);
   // The folder (YYMM) supplies the part of the ID the rows leave out.
   const yymm = file.split("/").at(-2);
-  return { file, yymm, rows: await parquetReadObjects({ file: await resp.arrayBuffer() }) };
+  return { file, yymm, rows: await reader.parquetReadObjects({ file: await resp.arrayBuffer() }) };
 }
 
 // Titles and authors for the given papers, each {id, file, yymm}: from DataCite,
-// or, for the rare paper DataCite lacks, from the scorer's fallback file.
-async function describe(papers) {
-  const info = await fetchPaperInfo(papers.map((p) => p.id));
+// or, for the rare paper DataCite lacks, from the scorer's fallback file. `tell`
+// gets DataCite's answers as they arrive; the returned record holds everything.
+async function describe(papers, tell) {
+  const info = await fetchPaperInfo(papers.map((p) => p.id), tell);
   const gaps = new Map(papers.filter((p) => !info[p.id]).map((p) => [p.file, p.yymm]));
   for (const extra of await Promise.all([...gaps].map(([file, yymm]) => fetchFallback(file, yymm)))) {
     for (const [id, paper] of Object.entries(extra)) info[id] ??= paper;
@@ -171,19 +209,63 @@ async function describe(papers) {
 }
 
 const UNAVAILABLE = { title: "(title unavailable)", authors: [], n_authors: 0, primary: "" };
+// A paper whose title is on its way: its row is drawn at once, from the table alone.
+const PENDING = { title: "…", authors: [], n_authors: 0, primary: "", pending: true };
+
+// Takes the answers into the papers ({id, …}, changed in place) and returns the papers
+// that changed. Once every answer is in (`done`), the papers still waiting are unavailable.
+function settle(papers, info, done) {
+  const changed = [];
+  for (const p of papers) {
+    if (!p.pending || !(info[p.id] || done)) continue;
+    Object.assign(p, info[p.id] ?? UNAVAILABLE, { pending: false, missing: !info[p.id] });
+    changed.push(p);
+  }
+  return changed;
+}
+
+// Writes the papers' titles and bylines into their rows under `root`, which carry the ID.
+function fillRows(root, papers) {
+  const byId = new Map(papers.map((p) => [p.id, p]));
+  for (const cell of root.querySelectorAll("td.paper[data-id]")) {
+    const p = byId.get(cell.dataset.id);
+    if (!p) continue;
+    const title = cell.querySelector(".title");
+    title.textContent = p.title;
+    title.classList.toggle("pending", Boolean(p.pending));
+    cell.querySelector(".byline").replaceChildren(...byline(p));
+  }
+}
+
+// What the status line says of the titles: on their way, or how many could not be loaded.
+function titlesNote(papers) {
+  if (papers.some((p) => p.pending)) return " Loading titles…";
+  const missing = papers.filter((p) => p.missing).length;
+  return missing ? ` ${missing} titles could not be loaded; their arXiv links still work.` : "";
+}
+
+// Fetches the titles of papers already drawn under `root`, filling each row as its answer
+// arrives. With `noted`, the status line's note on the titles follows; a later drawing
+// (a selection) makes a new note, so it is looked up at each answer.
+async function loadTitles(papers, root, noted = false) {
+  const take = (info, done = false) => {
+    fillRows(root, settle(papers, info, done));
+    if (noted && $("titles-note")) $("titles-note").textContent = titlesNote(papers);
+  };
+  take(await describe(papers, take).catch(() => ({})), true);
+}
 
 async function loadDay(date, files) {
   const tables = await Promise.all(files.map(readTable));
-  const info = await describe(tables.flatMap(({ file, yymm, rows }) => rows.map((r) => ({ id: fullId(yymm, r.id), file, yymm }))));
   // A month-boundary date has two files; merge them.
   const people = [...new Set(tables.flatMap((t) => t.rows.length ? Object.keys(t.rows[0]) : []))]
     .filter((k) => k !== "id" && !roster.hidden.includes(k)).sort();
   const score = new Map(); // `${paperId}|${person}` -> 0..100
   const papers = [];
-  for (const { yymm, rows } of tables) {
+  for (const { file, yymm, rows } of tables) {
     for (const row of rows) {
       const id = fullId(yymm, row.id);
-      papers.push({ id, missing: !info[id], ...(info[id] ?? UNAVAILABLE) });
+      papers.push({ id, file, yymm, ...PENDING }); // the titles come after the first drawing
       for (const who of people) {
         if (row[who] != null) score.set(`${id}|${who}`, Number(row[who]));
       }
@@ -333,6 +415,9 @@ function el(tag, attrs = {}, ...kids) {
   return node;
 }
 
+// A title on its way is drawn muted.
+const titleClass = (p) => "title" + (p.pending ? " pending" : "");
+
 // The first authors and the primary category; each name links to arXiv's author
 // search, the rest is plain text.
 function byline(p) {
@@ -367,8 +452,8 @@ function render() {
   for (const p of papers) {
     const tr = el("tr", { class: selection?.kind === "paper" && selection.key === p.id ? "selected" : "" },
       el("td", { class: "id" }, el("a", { href: `https://arxiv.org/abs/${p.id}`, target: "_blank", rel: "noopener", "data-url": `https://arxiv.org/abs/${p.id}` }, p.id)),
-      el("td", { class: "paper" },
-        el("button", { type: "button", class: "title", "data-paper": p.id }, p.title),
+      el("td", { class: "paper", "data-id": p.id },
+        el("button", { type: "button", class: titleClass(p), "data-paper": p.id }, p.title),
         el("div", { class: "authors" },
           // On narrow screens the arXiv column is hidden and the ID shows here instead.
           el("a", { class: "id-inline", href: `https://arxiv.org/abs/${p.id}`, target: "_blank", rel: "noopener", "data-url": `https://arxiv.org/abs/${p.id}` }, p.id),
@@ -404,8 +489,7 @@ function render() {
         `Top papers for ${selection.key} up to this day`));
     }
   }
-  const missing = day.papers.filter((p) => p.missing).length;
-  if (missing) status.append(` ${missing} titles could not be loaded; their arXiv links still work.`);
+  status.append(el("span", { id: "titles-note" }, titlesNote(day.papers)));
 }
 
 function select(next) {
@@ -706,11 +790,11 @@ async function mainTop(files, dates) {
   // count of scored papers and its scores of 30 or more). From them, the score of the Nth
   // paper among the summarized days is a floor for the cutoff, so only the days that have a
   // score at or above it are read, with every day of a year that has no summary yet.
-  const summary = {};
-  for (const year of new Set(range.map((d) => d.slice(0, 4)))) {
-    // A summary that cannot be read only costs speed: its days are read in full.
-    Object.assign(summary, await getOptionalJSON(`${TABLES}top/${encodeURIComponent(query.who)}/${year}.json`, {}).catch(() => ({})));
-  }
+  // The summaries of the range's years are fetched at once, so a range of many years waits
+  // for the slowest and not for their sum. A summary that cannot be read only costs speed:
+  // its days are read in full.
+  const summary = Object.assign({}, ...await Promise.all([...new Set(range.map((d) => d.slice(0, 4)))].map((y) =>
+    getOptionalJSON(`${TABLES}top/${encodeURIComponent(query.who)}/${y}.json`, {}).catch(() => ({})))));
   const known = range.filter((d) => summary[d]);
   const floor = known.flatMap((d) => summary[d].s).sort((a, b) => b - a)[query.n - 1];
   const toRead = range.filter((d) => !summary[d] || (floor !== undefined ? summary[d].s[0] >= floor : true));
@@ -744,13 +828,12 @@ async function mainTop(files, dates) {
   }
   // Highest score first; ties: the newer listing, then the arXiv ID.
   scored.sort((a, b) => b.score - a.score || b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
-  const top = scored.slice(0, query.n);
-  status.textContent = `Fetching titles for ${top.length} papers…`;
-  const info = await describe(top);
-  const shown = top.map((p) => ({ ...p, missing: !info[p.id], ...(info[p.id] ?? UNAVAILABLE) }));
+  // The list is drawn at once, from the tables; the titles of the papers shown follow.
+  const shown = scored.slice(0, query.n).map((p) => ({ ...p, ...PENDING }));
   const total = scored.length + countedElsewhere;
   renderTop(query, range, total, shown);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => renderTop(query, range, total, shown));
+  loadTitles(shown, $("heatmap"), true);
 }
 
 function renderTop(query, range, total, papers) {
@@ -770,8 +853,8 @@ function renderTop(query, range, total, papers) {
     body.append(el("tr", {},
       el("td", { class: "rank" }, String(i + 1)),
       el("td", { class: "id" }, el("a", { href: `https://arxiv.org/abs/${p.id}`, target: "_blank", rel: "noopener", "data-url": `https://arxiv.org/abs/${p.id}` }, p.id)),
-      el("td", { class: "paper" },
-        el("span", { class: "title" }, p.title),
+      el("td", { class: "paper", "data-id": p.id },
+        el("span", { class: titleClass(p) }, p.title),
         el("div", { class: "authors" },
           el("a", { class: "id-inline", href: `https://arxiv.org/abs/${p.id}`, target: "_blank", rel: "noopener" }, p.id),
           el("span", { class: "byline" }, ...byline(p)))),
@@ -792,8 +875,7 @@ function renderTop(query, range, total, papers) {
     `in ${range.length} listings, ${short(range[0])} to ${short(range.at(-1))}; ties go to the newer listing. ` +
     (query.also.length ? `Beside it, the scores of ${query.also.length > 1 ? query.also.slice(0, -1).join(", ") + " and " + query.also.at(-1) : query.also[0]} for the same papers. ` : "") +
     "A listing date opens that day's heatmap.";
-  const missing = papers.filter((p) => p.missing).length;
-  if (missing) status.append(` ${missing} titles could not be loaded; their arXiv links still work.`);
+  status.append(el("span", { id: "titles-note" }, titlesNote(papers)));
 
   // The list as shown, to take elsewhere: ADS searches by arXiv ID, and a CSV file.
   const batches = [];
@@ -824,7 +906,8 @@ function downloadCsv(query, papers) {
     return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const lines = [["arXiv ID", "Title", "Listing date", query.who, ...query.also],
-    ...papers.map((p) => [p.id, p.missing ? "" : p.title, p.date, p.score, ...query.also.map((w) => p.others[w])])];
+    // A title not loaded, or not yet, leaves its cell empty.
+    ...papers.map((p) => [p.id, p.missing || p.pending ? "" : p.title, p.date, p.score, ...query.also.map((w) => p.others[w])])];
   const text = lines.map((line) => line.map(cell).join(",")).join("\r\n") + "\r\n";
   const url = URL.createObjectURL(new Blob(["\uFEFF" + text], { type: "text/csv;charset=utf-8" }));
   const link = el("a", { href: url, download: `maphub-top-${query.who}-${query.from}-to-${query.to}.csv` });
@@ -916,8 +999,8 @@ async function lookupPaper(text, files, dates) {
         ? ` A paper announced after the latest table (${shortDate(dates.at(-1))}) appears once its listing is scored.` : ""));
   }
 
-  const info = await describe([{ id: paper.id, file: found.file, yymm: found.yymm }]);
-  const p = { id: paper.id, missing: !info[paper.id], ...(info[paper.id] ?? UNAVAILABLE) };
+  // The scores are drawn at once; the title follows.
+  const p = { id: paper.id, file: found.file, yymm: found.yymm, ...PENDING };
   const score = (w) => (found.row[w] == null ? null : Number(found.row[w]));
   const people = byDesc(Object.keys(found.row).filter((k) => k !== "id" && !roster.hidden.includes(k)), score,
     (a, b) => (isActive(b) - isActive(a)) || a.localeCompare(b));
@@ -930,8 +1013,8 @@ async function lookupPaper(text, files, dates) {
       ...people.map((w) => el("th", { scope: "col", class: "who" + (isActive(w) ? "" : " inactive") }, el("span", {}, w))))),
     el("tbody", {}, el("tr", {},
       el("td", { class: "id" }, el("a", { href: `https://arxiv.org/abs/${p.id}`, target: "_blank", rel: "noopener" }, p.id)),
-      el("td", { class: "paper" },
-        el("span", { class: "title" }, p.title),
+      el("td", { class: "paper", "data-id": p.id },
+        el("span", { class: titleClass(p) }, p.title),
         el("div", { class: "authors" },
           el("a", { class: "id-inline", href: `https://arxiv.org/abs/${p.id}`, target: "_blank", rel: "noopener" }, p.id),
           el("span", { class: "byline" }, ...byline(p)))),
@@ -946,6 +1029,7 @@ async function lookupPaper(text, files, dates) {
     el("p", { class: "status" }, `${paper.id}, listed ${shortDate(found.date)}: its scores for each participant, highest first. ` +
       "The listing date opens that day's heatmap with the paper selected.", clear),
     el("div", { class: "scroll" }, table));
+  loadTitles([p], table);
 }
 
 function fail(message, error = true) {
@@ -998,12 +1082,17 @@ async function getOptionalJSON(url, fallback) {
 async function main() {
   let files, people;
   try {
-    // No index means no table has been written yet.
-    files = tableFiles(await getOptionalJSON(TABLES + "index.json", {}));
-    people = await getOptionalJSON(TABLES + "participants.json", null);
-    noAnnouncement = new Set(await getOptionalJSON(TABLES + "empty.json", []));
-    configs = (await getOptionalJSON(BASE + "config-log.json", []))
-      .sort((a, b) => a.effective.localeCompare(b.effective));
+    // The page's four small files, fetched at once. No index means no table has been written yet.
+    const [index, roles, empty, log] = await Promise.all([
+      getOptionalJSON(TABLES + "index.json", {}),
+      getOptionalJSON(TABLES + "participants.json", null),
+      getOptionalJSON(TABLES + "empty.json", []),
+      getOptionalJSON(BASE + "config-log.json", []),
+    ]);
+    files = tableFiles(index);
+    people = roles;
+    noAnnouncement = new Set(empty);
+    configs = log.sort((a, b) => a.effective.localeCompare(b.effective));
   } catch (e) {
     return fail(`Could not load the table index (${e.message}).`);
   }
@@ -1041,6 +1130,8 @@ async function main() {
   wireTable();
   render();
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { paintLegend(); render(); });
+  // The heatmap stands; the titles follow, in the order shown, so the first answer fills the top rows.
+  loadTitles(arrange().papers, $("heatmap"), true);
 }
 
 main();
